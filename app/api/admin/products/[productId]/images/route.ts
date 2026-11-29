@@ -188,6 +188,21 @@ export async function POST(
 
         // 9. Register the image in PostgreSQL.
         const image = await prisma.$transaction(async (tx) => {
+
+            // Serialize image registration and updates for this product.
+            const lockedProducts = await tx.$queryRaw<
+                Array<{ id: string }>
+            >`
+    SELECT "id"
+    FROM "products"
+    WHERE "id" = ${productId}
+    FOR UPDATE
+`;
+
+            if (lockedProducts.length === 0) {
+                throw new Error("PRODUCT_NOT_FOUND");
+            }
+
             const existingImages = await tx.productImage.findMany({
                 where: {
                     productId,
@@ -259,6 +274,16 @@ export async function POST(
             return NextResponse.json(
                 { message: error.message },
                 { status: error.status },
+            );
+        }
+
+        if (
+            error instanceof Error &&
+            error.message === "PRODUCT_NOT_FOUND"
+        ) {
+            return NextResponse.json(
+                { message: "Product not found." },
+                { status: 404 },
             );
         }
 

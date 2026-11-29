@@ -336,3 +336,35 @@ export const createProductImageSchema = z
 export type CreateProductImageInput = z.infer<
     typeof createProductImageSchema
 >;
+
+
+export const updateProductImageSchema = z
+    .object({
+        altText: z
+            .string()
+            .trim()
+            .max(300, "Alt text must not exceed 300 characters.")
+            .nullable()
+            .optional(),
+
+        sortOrder: z
+            .number()
+            .int()
+            .nonnegative("Sort order cannot be negative.")
+            .optional(),
+
+        isPrimary: z.boolean().optional(),
+    })
+    .strict()
+    .superRefine((image, ctx) => {
+        if (Object.keys(image).length === 0) {
+            ctx.addIssue({
+                code: "custom",
+                message: "At least one field must be provided for an update.",
+            });
+        }
+    });
+
+export type UpdateProductImageInput = z.infer<
+    typeof updateProductImageSchema
+>;
