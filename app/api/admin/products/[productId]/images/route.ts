@@ -193,14 +193,49 @@ export async function POST(
             const lockedProducts = await tx.$queryRaw<
                 Array<{ id: string }>
             >`
-    SELECT "id"
-    FROM "products"
-    WHERE "id" = ${productId}
-    FOR UPDATE
-`;
+                SELECT "id"
+                FROM "products"
+                WHERE "id" = ${productId}
+                FOR UPDATE
+            `;
 
             if (lockedProducts.length === 0) {
                 throw new Error("PRODUCT_NOT_FOUND");
+            }
+
+            // Serialize operations involving this Cloudinary asset,
+            // including operations from different products.
+            await tx.$queryRaw`
+                SELECT pg_advisory_xact_lock(
+                hashtextextended(${publicId}, 0)
+                )
+            `;
+
+            let verifiedAsset: Awaited<
+                ReturnType<typeof cloudinary.api.resource>
+            >;
+
+            try {
+                verifiedAsset = await cloudinary.api.resource(publicId, {
+                    resource_type: "image",
+                    type: "upload",
+                });
+            } catch (error) {
+                if (isCloudinaryNotFoundError(error)) {
+                    throw new Error("CLOUDINARY_ASSET_NOT_FOUND");
+                }
+
+                throw error;
+            }
+
+            if (
+                verifiedAsset.public_id !== publicId ||
+                verifiedAsset.asset_folder !== "pato/products" ||
+                !ALLOWED_IMAGE_FORMATS.includes(verifiedAsset.format) ||
+                verifiedAsset.bytes > MAX_IMAGE_SIZE ||
+                !verifiedAsset.secure_url
+            ) {
+                throw new Error("CLOUDINARY_ASSET_INVALID");
             }
 
             const existingImages = await tx.productImage.findMany({
@@ -251,7 +286,7 @@ export async function POST(
                 data: {
                     productId,
                     variantId: variantId ?? null,
-                    url: asset.secure_url,
+                    url: verifiedAsset.secure_url,
                     storageKey: publicId,
                     altText: altText ?? null,
                     sortOrder:
@@ -285,6 +320,28 @@ export async function POST(
                 { message: "Product not found." },
                 { status: 404 },
             );
+        }
+
+        if (error instanceof Error) {
+            if (error.message === "CLOUDINARY_ASSET_NOT_FOUND") {
+                return NextResponse.json(
+                    {
+                        message:
+                            "The specified image no longer exists in Cloudinary.",
+                    },
+                    { status: 404 },
+                );
+            }
+
+            if (error.message === "CLOUDINARY_ASSET_INVALID") {
+                return NextResponse.json(
+                    {
+                        message:
+                            "The Cloudinary asset failed verification.",
+                    },
+                    { status: 400 },
+                );
+            }
         }
 
         if (error instanceof Error) {
