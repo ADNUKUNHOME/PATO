@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+
   --background: #ffffff;
   --foreground: #171717;
+
+  /* PATO brand palette */
+  --pato-forest: #041005;
+  --pato-ivory: #DBD3AD;
+  --pato-olive: #A5A47A;
+
+  /* Authentication surfaces */
+  --pato-auth-background: #F0EBDD;
+  --pato-auth-muted: #77745F;
+  --pato-auth-border: rgba(4, 16, 5, 0.18);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-pato-forest: var(--pato-forest);
+  --color-pato-ivory: var(--pato-ivory);
+  --color-pato-olive: var(--pato-olive);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-editorial: var(--font-cormorant);
+  --font-brand: var(--font-manrope);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
 }
 
 body {
+  min-height: 100%;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--pato-olive);
+  color: var(--pato-forest);
 }

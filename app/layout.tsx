@@ -1,10 +1,14 @@
 
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-
+import {
+  Cormorant_Garamond,
+  Geist,
+  Geist_Mono,
+  Manrope,
+} from "next/font/google";
 
 import "./globals.css";
-import Footer from "./components/common/footer";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +18,19 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const editorial = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const brandSans = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
 });
@@ -42,26 +59,29 @@ export const viewport: Viewport = {
   themeColor: "#041005",
 };
 
-type RootLayoutProps = {
-  children: React.ReactNode;
-};
-
 export default function RootLayout({
   children,
-}: RootLayoutProps) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`
+        ${geistSans.variable}
+        ${geistMono.variable}
+        ${editorial.variable}
+        ${brandSans.variable}
+        h-full
+      `}
     >
       <body className="min-h-dvh antialiased">
-        <div className="flex min-h-dvh flex-col">
-          <div className="flex-1">
-            {children}
-          </div>
-
-          <Footer />
-        </div>
+        {children}
+        <Toaster
+          position="top-right"
+          closeButton
+          duration={4500}
+        />
       </body>
     </html>
   );
