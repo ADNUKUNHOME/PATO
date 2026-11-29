@@ -7,6 +7,7 @@ import {
     AuthorizationError,
     requireAdmin,
 } from "@/lib/auth/guards";
+import { connection } from "next/server";
 
 const querySchema = z.object({
     page: z.coerce.number().int().min(1).max(1_000_000).default(1),
@@ -41,6 +42,8 @@ const userSelect = {
 
 // GET /api/admin/users
 export async function GET(request: Request) {
+    await connection();
+
     try {
         // Only admins and super admins can access this endpoint.
         await requireAdmin();
