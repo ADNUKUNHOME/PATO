@@ -174,11 +174,14 @@ export default function SignUpForm() {
                 });
 
             if (error) {
-                if (error.code === "USER_ALREADY_EXISTS") {
+                if (error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
                     setError("email", {
                         type: "server",
-                        message:
-                            "An account with this email already exists.",
+                        message: "An account with this email already exists.",
+                    });
+
+                    toast.error("Email already registered", {
+                        description: "Please sign in or use a different email address.",
                     });
 
                     return;
