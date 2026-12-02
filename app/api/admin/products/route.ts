@@ -179,20 +179,25 @@ export async function GET(request: Request) {
         // 7. Return paginated results.
         const totalPages = Math.ceil(total / limit);
 
-        return NextResponse.json({
-            message: "Products retrieved successfully.",
-
-            products: formattedProducts,
-
-            pagination: {
-                page,
-                limit,
-                total,
-                totalPages,
-                hasNextPage: page < totalPages,
-                hasPreviousPage: page > 1,
+        return NextResponse.json(
+            {
+                message: "Products retrieved successfully.",
+                products: formattedProducts,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages,
+                    hasNextPage: page < totalPages,
+                    hasPreviousPage: page > 1,
+                },
             },
-        });
+            {
+                headers: {
+                    "Cache-Control": "no-store",
+                },
+            },
+        );
     } catch (error) {
         if (error instanceof AuthorizationError) {
             return NextResponse.json(
