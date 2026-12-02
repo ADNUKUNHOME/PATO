@@ -93,10 +93,17 @@ export async function GET(
         }
 
         // 5. Return complete product details.
-        return NextResponse.json({
-            message: "Product retrieved successfully.",
-            product,
-        });
+        return NextResponse.json(
+            {
+                message: "Product retrieved successfully.",
+                product,
+            },
+            {
+                headers: {
+                    "Cache-Control": "no-store, max-age=0",
+                },
+            },
+        );
     } catch (error) {
         if (error instanceof AuthorizationError) {
             return NextResponse.json(

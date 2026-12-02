@@ -104,6 +104,18 @@ export async function GET(request: Request) {
                         },
                     },
 
+                    images: {
+                        orderBy: [
+                            { isPrimary: "desc" },
+                            { sortOrder: "asc" },
+                        ],
+                        take: 1,
+                        select: {
+                            url: true,
+                            altText: true,
+                        },
+                    },
+
                     _count: {
                         select: {
                             variants: true,
