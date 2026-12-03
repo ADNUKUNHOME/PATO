@@ -1,6 +1,7 @@
 
 "use client";
 
+import { ArrowUpRight, Images } from "lucide-react";
 import Link from "next/link";
 import {
     useCallback,
@@ -187,7 +188,13 @@ function ProductStatusBadge({ status }: { status: ProductStatus }) {
     );
 }
 
-function ProductGallery({ images }: { images: ProductImage[] }) {
+function ProductGallery({
+    images,
+    productId,
+}: {
+    images: ProductImage[];
+    productId: string;
+}) {
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
     const orderedImages = useMemo(
@@ -204,60 +211,94 @@ function ProductGallery({ images }: { images: ProductImage[] }) {
         orderedImages.find((image) => image.id === selectedId) ??
         orderedImages[0];
 
-    if (orderedImages.length === 0) {
-        return (
-            <div className="flex aspect-4/3 items-center justify-center rounded-2xl border border-dashed border-[#dcdace] bg-[#f0efe8]">
-                <div className="text-center">
-                    <span className="text-3xl text-[#a4a394]">＋</span>
-                    <p className="mt-2 text-sm text-[#858779]">
-                        No product images yet
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div>
-            <div className="overflow-hidden rounded-2xl bg-[#f0efe8]">
-                <div className="aspect-4/3">
-                    <img
-                        src={selectedImage.url}
-                        alt={selectedImage.altText ?? "Product image"}
-                        className="h-full w-full object-cover"
-                    />
+            {/* Gallery heading and management action */}
+            <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Images className="size-3.5 text-[#858779]" />
+
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#858779]">
+                        Product gallery
+                    </span>
+
+                    <span className="text-[10px] text-[#a4a394]">
+                        / {orderedImages.length.toString().padStart(2, "0")}
+                    </span>
                 </div>
+
+                <Link
+                    href={`/admin/products/${productId}/images`}
+                    className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#39432e] transition-colors hover:text-[#687653]"
+                >
+                    Manage
+                    <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
             </div>
 
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                {orderedImages.map((image) => (
-                    <button
-                        key={image.id}
-                        type="button"
-                        onClick={() => setSelectedId(image.id)}
-                        aria-label={`View image ${image.sortOrder + 1}`}
-                        className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#f0efe8] transition ${selectedImage.id === image.id
-                            ? "border-[#39432e]"
-                            : "border-transparent opacity-70 hover:opacity-100"
-                            }`}
-                    >
-                        <img
-                            src={image.url}
-                            alt={image.altText ?? ""}
-                            className="h-full w-full object-cover"
-                        />
-                        {image.isPrimary && (
-                            <span className="absolute bottom-0 left-0 right-0 bg-[#293023]/80 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-white">
-                                Main
-                            </span>
-                        )}
-                    </button>
-                ))}
-            </div>
-            <p className="mt-2 text-xs text-[#858779]">
-                {orderedImages.length} product{" "}
-                {orderedImages.length === 1 ? "image" : "images"}
-            </p>
+            {orderedImages.length === 0 ? (
+                <div className="flex aspect-4/3 items-center justify-center rounded-2xl border border-dashed border-[#dcdace] bg-[#f0efe8]">
+                    <div className="text-center">
+                        <span className="text-3xl text-[#a4a394]">＋</span>
+
+                        <p className="mt-2 text-sm text-[#858779]">
+                            No product images yet
+                        </p>
+
+                        <Link
+                            href={`/admin/products/${productId}/images`}
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#39432e] hover:text-[#687653]"
+                        >
+                            Add your first image
+                            <ArrowUpRight className="size-3.5" />
+                        </Link>
+                    </div>
+                </div>
+            ) : (
+                <>
+                    <div className="overflow-hidden rounded-2xl bg-[#f0efe8]">
+                        <div className="aspect-4/3">
+                            <img
+                                src={selectedImage.url}
+                                alt={selectedImage.altText ?? "Product image"}
+                                className="h-full w-full object-cover"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                        {orderedImages.map((image) => (
+                            <button
+                                key={image.id}
+                                type="button"
+                                onClick={() => setSelectedId(image.id)}
+                                aria-label={`View image ${image.sortOrder + 1}`}
+                                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#f0efe8] transition ${selectedImage.id === image.id
+                                    ? "border-[#39432e]"
+                                    : "border-transparent opacity-70 hover:opacity-100"
+                                    }`}
+                            >
+                                <img
+                                    src={image.url}
+                                    alt={image.altText ?? ""}
+                                    className="h-full w-full object-cover"
+                                />
+
+                                {image.isPrimary && (
+                                    <span className="absolute bottom-0 left-0 right-0 bg-[#293023]/80 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-white">
+                                        Main
+                                    </span>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#858779]">
+                        {orderedImages.length} product{" "}
+                        {orderedImages.length === 1 ? "image" : "images"}
+                    </p>
+                </>
+            )}
         </div>
     );
 }
@@ -559,7 +600,10 @@ export function ProductDetail({ productId }: { productId: string }) {
                             title="Product gallery"
                             detail="Primary and additional images"
                         />
-                        <ProductGallery images={product.images} />
+                        <ProductGallery
+                            images={product.images}
+                            productId={product.id}
+                        />
                     </section>
 
                     <section className="rounded-3xl border border-[#e9e7de] bg-white p-5 md:p-7">

@@ -206,9 +206,13 @@ export async function POST(
             // Serialize operations involving this Cloudinary asset,
             // including operations from different products.
             await tx.$queryRaw`
+                WITH lock_result AS MATERIALIZED (
                 SELECT pg_advisory_xact_lock(
                 hashtextextended(${publicId}, 0)
                 )
+                )
+                SELECT 1::int AS locked
+                FROM lock_result
             `;
 
             let verifiedAsset: Awaited<

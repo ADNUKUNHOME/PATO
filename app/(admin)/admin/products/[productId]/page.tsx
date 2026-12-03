@@ -1,15 +1,26 @@
 import { ProductDetail } from "@/app/components/admin/products/product-detail";
+import { Suspense } from "react";
 
-type AdminProductPageProps = {
+interface AdminProductPageProps {
     params: Promise<{
         productId: string;
     }>;
-};
+}
 
-export default async function AdminProductPage({
+async function ProductDetailContent({
     params,
 }: AdminProductPageProps) {
     const { productId } = await params;
 
     return <ProductDetail productId={productId} />;
+}
+
+export default function AdminProductPage({
+    params,
+}: AdminProductPageProps) {
+    return (
+        <Suspense fallback={<div className="p-6">Loading product...</div>}>
+            <ProductDetailContent params={params} />
+        </Suspense>
+    );
 }
