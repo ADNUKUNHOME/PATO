@@ -314,6 +314,7 @@ export async function PATCH(
                     data: productData,
                 });
 
+
                 if (variants) {
                     for (const variant of variants) {
                         const {
@@ -326,6 +327,7 @@ export async function PATCH(
                             costPrice,
                             isActive,
                             sortOrder,
+                            lowStockThreshold,
                         } = variant;
 
                         const variantData = {
@@ -342,10 +344,19 @@ export async function PATCH(
                         if (id) {
                             await tx.productVariant.update({
                                 where: { id },
-                                data: variantData,
+                                data: {
+                                    ...variantData,
+                                    ...(lowStockThreshold !== undefined && {
+                                        inventory: {
+                                            update: {
+                                                lowStockThreshold,
+                                            },
+                                        },
+                                    }),
+                                },
                             });
                         } else {
-                            const createdVariant = await tx.productVariant.create({
+                            await tx.productVariant.create({
                                 data: {
                                     productId,
                                     ...variantData,
@@ -354,18 +365,15 @@ export async function PATCH(
                                         create: {
                                             quantity: 0,
                                             reservedQuantity: 0,
-                                            lowStockThreshold: 3,
+                                            lowStockThreshold: lowStockThreshold ?? 3,
                                         },
                                     },
                                 },
                             });
-
-                            // No initial stock is added here.
-                            // Stock must be added through inventory management.
-                            void createdVariant;
                         }
                     }
                 }
+
 
                 return tx.product.findUniqueOrThrow({
                     where: { id: productId },

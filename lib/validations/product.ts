@@ -176,8 +176,11 @@ export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 
 const updateProductVariantSchema = z
     .object({
-        // Existing variant ID. Omit this when creating a new variant.
-        id: z.string().trim().min(1).optional(),
+        id: z
+            .string()
+            .trim()
+            .optional()
+            .transform((value) => value || undefined),
 
         sku: z
             .string()
@@ -209,7 +212,11 @@ const updateProductVariantSchema = z
 
         isActive: z.boolean().optional(),
         sortOrder: z.number().int().nonnegative().optional(),
-        lowStockThreshold: z.number().int().nonnegative().optional(),
+        lowStockThreshold: z
+            .number()
+            .int()
+            .nonnegative()
+            .optional(),
     })
     .strict()
     .superRefine((variant, ctx) => {

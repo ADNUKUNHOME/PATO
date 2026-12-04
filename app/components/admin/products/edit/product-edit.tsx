@@ -16,6 +16,7 @@ import {
 
 import { updateProductSchema } from "@/lib/validations/product";
 import { ProductInformation } from "./product-information";
+import { ProductVariants } from "./product-variants";
 
 type ProductFormInput = z.input<typeof updateProductSchema>;
 type ProductFormOutput = z.output<typeof updateProductSchema>;
@@ -25,6 +26,22 @@ type Category = {
     name: string;
     slug: string;
     isActive: boolean;
+};
+
+type ProductVariant = {
+    id: string;
+    sku: string;
+    sizeId: string;
+    colorId: string;
+    price: number | string;
+    compareAtPrice: number | string | null;
+    costPrice: number | string | null;
+    isActive: boolean;
+    sortOrder: number;
+    inventory: {
+        quantity: number;
+        lowStockThreshold: number;
+    } | null;
 };
 
 type Product = {
@@ -41,6 +58,7 @@ type Product = {
     careInstructions: string | null;
     seoTitle: string | null;
     seoDescription: string | null;
+    variants: ProductVariant[];
 };
 
 type ProductResponse = {
@@ -56,6 +74,59 @@ type CategoriesResponse = {
 type ProductEditProps = {
     productId: string;
 };
+
+function getProductFormValues(product: Product): ProductFormInput {
+    return {
+        name: product.name,
+        slug: product.slug,
+        shortDescription: product.shortDescription ?? "",
+        description: product.description ?? "",
+        gender: product.gender,
+        categoryId: product.categoryId,
+        material: product.material ?? "",
+        fit: product.fit ?? "",
+        careInstructions: product.careInstructions ?? "",
+        seoTitle: product.seoTitle ?? "",
+        seoDescription: product.seoDescription ?? "",
+
+        variants: product.variants.map((variant, index) => ({
+            id: variant.id,
+            sku: variant.sku,
+            sizeId: variant.sizeId,
+            colorId: variant.colorId,
+            price: Number(variant.price),
+            compareAtPrice:
+                variant.compareAtPrice == null
+                    ? null
+                    : Number(variant.compareAtPrice),
+            costPrice:
+                variant.costPrice == null
+                    ? null
+                    : Number(variant.costPrice),
+            lowStockThreshold: variant.inventory?.lowStockThreshold ?? 3,
+            isActive: variant.isActive,
+            sortOrder: variant.sortOrder ?? index,
+        })),
+    };
+}
+
+function getFirstErrorMessage(value: unknown): string | undefined {
+    if (!value || typeof value !== "object") return undefined;
+
+    const record = value as Record<string, unknown>;
+
+    if (typeof record.message === "string") {
+        return record.message;
+    }
+
+    for (const nested of Object.values(record)) {
+        const message = getFirstErrorMessage(nested);
+
+        if (message) return message;
+    }
+
+    return undefined;
+}
 
 export function ProductEdit({ productId }: ProductEditProps) {
     const [product, setProduct] = useState<Product | null>(null);
@@ -132,19 +203,7 @@ export function ProductEdit({ productId }: ProductEditProps) {
                 setProduct(loadedProduct);
                 setCategories(categoriesData.categories ?? []);
 
-                form.reset({
-                    name: loadedProduct.name,
-                    slug: loadedProduct.slug,
-                    shortDescription: loadedProduct.shortDescription ?? "",
-                    description: loadedProduct.description ?? "",
-                    gender: loadedProduct.gender,
-                    categoryId: loadedProduct.categoryId,
-                    material: loadedProduct.material ?? "",
-                    fit: loadedProduct.fit ?? "",
-                    careInstructions: loadedProduct.careInstructions ?? "",
-                    seoTitle: loadedProduct.seoTitle ?? "",
-                    seoDescription: loadedProduct.seoDescription ?? "",
-                });
+                form.reset(getProductFormValues(loadedProduct));
             } catch (error) {
                 if (error instanceof Error && error.name === "AbortError") {
                     return;
@@ -194,33 +253,15 @@ export function ProductEdit({ productId }: ProductEditProps) {
             }
 
             if (result?.product) {
-                setProduct((current) =>
-                    current
-                        ? {
-                            ...current,
-                            ...result.product,
-                        }
-                        : current,
-                );
+                const updatedProduct = result.product as Product;
 
-                form.reset({
-                    name: result.product.name,
-                    slug: result.product.slug,
-                    shortDescription: result.product.shortDescription ?? "",
-                    description: result.product.description ?? "",
-                    gender: result.product.gender,
-                    categoryId: result.product.categoryId,
-                    material: result.product.material ?? "",
-                    fit: result.product.fit ?? "",
-                    careInstructions: result.product.careInstructions ?? "",
-                    seoTitle: result.product.seoTitle ?? "",
-                    seoDescription: result.product.seoDescription ?? "",
-                });
+                setProduct(updatedProduct);
+                form.reset(getProductFormValues(updatedProduct));
             } else {
                 form.reset(data);
             }
 
-            setSuccessMessage("Product information updated successfully.");
+            setSuccessMessage("Product and variants updated successfully.");
         } catch (error) {
             setSubmitError(
                 error instanceof Error
@@ -280,6 +321,13 @@ export function ProductEdit({ productId }: ProductEditProps) {
         );
     }
 
+    const stockByVariantId = Object.fromEntries(
+        product.variants.map((variant) => [
+            variant.id,
+            variant.inventory?.quantity ?? 0,
+        ]),
+    );
+
     return (
         <FormProvider {...form}>
             <div className="mx-auto w-full max-w-360 space-y-8 pb-12">
@@ -330,12 +378,24 @@ export function ProductEdit({ productId }: ProductEditProps) {
                 </div>
 
                 <form
-                    onSubmit={form.handleSubmit(handleUpdate)}
+                    onSubmit={form.handleSubmit(
+                        handleUpdate,
+                        (errors) => {
+                            setSubmitError(
+                                getFirstErrorMessage(errors) ??
+                                "Please check the form. Some fields contain invalid values."
+                            );
+                        }
+                    )}
                     className="space-y-6"
                 >
                     <ProductInformation
                         categories={categories}
                         categoriesLoading={false}
+                    />
+
+                    <ProductVariants
+                        stockByVariantId={stockByVariantId}
                     />
 
                     {/* Submission feedback */}
@@ -364,8 +424,9 @@ export function ProductEdit({ productId }: ProductEditProps) {
                     {/* Save action */}
                     <div className="flex flex-col gap-4 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
                         <p className="max-w-md text-xs leading-5 text-neutral-500">
-                            Only product information will be updated in this step.
-                            Variants, inventory and images will remain unchanged.
+                            Product information and variant details will be updated.
+                            Existing stock quantities, stock movements and product images
+                            will remain unchanged.
                         </p>
 
                         <button
@@ -384,7 +445,7 @@ export function ProductEdit({ productId }: ProductEditProps) {
                             ) : (
                                 <>
                                     <Save className="size-4" />
-                                    Save product information
+                                    Save Changes
                                 </>
                             )}
                         </button>
