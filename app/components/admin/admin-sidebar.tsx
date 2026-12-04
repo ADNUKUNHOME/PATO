@@ -27,6 +27,11 @@ const navigation = [
         section: "CATALOG",
     },
     {
+        label: "Movement History",
+        href: "/admin/inventory/movements",
+        section: "CATALOG",
+    },
+    {
         label: "Categories",
         href: "/admin/categories",
         section: "CATALOG",
@@ -61,6 +66,15 @@ export function AdminSidebar({ role }: AdminSidebarProps) {
 
     const sections = [...new Set(items.map((item) => item.section))];
 
+    const activeHref = items
+        .filter((item) =>
+            item.href === "/admin"
+                ? pathname === item.href
+                : pathname === item.href ||
+                pathname.startsWith(`${item.href}/`)
+        )
+        .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
     return (
         <aside className="w-full shrink-0 border-b border-white/10 bg-[#20251D] text-[#EAE7DC] lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
             <div className="flex h-16 items-center gap-3 border-b border-white/10 px-6">
@@ -84,13 +98,7 @@ export function AdminSidebar({ role }: AdminSidebarProps) {
                             {items
                                 .filter((item) => item.section === section)
                                 .map((item) => {
-                                    const isActive =
-                                        item.href === "/admin"
-                                            ? pathname === item.href
-                                            : pathname === item.href ||
-                                            pathname.startsWith(
-                                                `${item.href}/`,
-                                            );
+                                    const isActive = item.href === activeHref;
 
                                     return (
                                         <Link
