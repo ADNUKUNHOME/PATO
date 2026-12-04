@@ -104,3 +104,61 @@ export const inventoryListQuerySchema = z
     .strict();
 
 export type InventoryListQuery = z.infer<typeof inventoryListQuerySchema>;
+
+
+
+export const inventoryMovementQuerySchema = z
+    .object({
+        page: z.coerce.number().int().min(1).default(1),
+
+        limit: z.coerce.number().int().min(1).max(100).default(20),
+
+        search: z.string().trim().max(200).optional(),
+
+        type: z
+            .enum(["STOCK_IN", "STOCK_OUT", "ADJUSTMENT", "RETURN"])
+            .optional(),
+
+        startDate: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid start date.")
+            .optional(),
+
+        endDate: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid end date.")
+            .optional(),
+    })
+    .strict()
+    .superRefine((data, ctx) => {
+        if (data.startDate && data.endDate && data.startDate > data.endDate) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["endDate"],
+                message: "End date cannot be earlier than start date.",
+            });
+        }
+
+        for (const field of ["startDate", "endDate"] as const) {
+            const value = data[field];
+
+            if (value) {
+                const date = new Date(`${value}T00:00:00.000Z`);
+
+                if (
+                    Number.isNaN(date.getTime()) ||
+                    date.toISOString().slice(0, 10) !== value
+                ) {
+                    ctx.addIssue({
+                        code: "custom",
+                        path: [field],
+                        message: `Invalid ${field === "startDate" ? "start" : "end"} date.`,
+                    });
+                }
+            }
+        }
+    });
+
+export type InventoryMovementQuery = z.infer<
+    typeof inventoryMovementQuerySchema
+>;
