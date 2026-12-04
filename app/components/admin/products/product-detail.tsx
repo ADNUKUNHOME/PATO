@@ -12,6 +12,17 @@ import {
 } from "react";
 import { toast } from "sonner";
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
 type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 type ProductGender = "MEN" | "WOMEN" | "UNISEX";
 
@@ -381,6 +392,7 @@ export function ProductDetail({ productId }: { productId: string }) {
     const [error, setError] = useState<string | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
     const [statusUpdating, setStatusUpdating] = useState(false);
+    const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
 
 
     const loadProduct = useCallback(async (signal: AbortSignal) => {
@@ -434,15 +446,6 @@ export function ProductDetail({ productId }: { productId: string }) {
 
     const updateProductStatus = async (nextStatus: ProductStatus) => {
         if (!product || statusUpdating) return;
-
-        if (
-            nextStatus === "ARCHIVED" &&
-            !window.confirm(
-                `Are you sure you want to archive "${product.name}"?`,
-            )
-        ) {
-            return;
-        }
 
         setStatusUpdating(true);
 
@@ -672,7 +675,7 @@ export function ProductDetail({ productId }: { productId: string }) {
                         {product.status === "ACTIVE" && (
                             <button
                                 type="button"
-                                onClick={() => void updateProductStatus("ARCHIVED")}
+                                onClick={() => setArchiveDialogOpen(true)}
                                 disabled={statusUpdating}
                                 className="rounded-xl border border-[#dcdace] bg-white px-4 py-2.5 text-sm font-semibold text-[#55574e] transition hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
@@ -1001,6 +1004,42 @@ export function ProductDetail({ productId }: { productId: string }) {
                         PATO · Product studio
                     </p>
                 </footer>
+
+                <AlertDialog
+                    open={archiveDialogOpen}
+                    onOpenChange={setArchiveDialogOpen}
+                >
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>
+                                Archive this product?
+                            </AlertDialogTitle>
+
+                            <AlertDialogDescription>
+                                Are you sure you want to archive
+                                {product ? ` "${product.name}"` : " this product"}?
+                                The product will no longer be active in your
+                                storefront. You can restore it later.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={statusUpdating}>
+                                Cancel
+                            </AlertDialogCancel>
+
+                            <AlertDialogAction
+                                disabled={statusUpdating}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={() => {
+                                    void updateProductStatus("ARCHIVED");
+                                }}
+                            >
+                                {statusUpdating ? "Archiving..." : "Archive product"}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </main>
     );

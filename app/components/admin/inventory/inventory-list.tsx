@@ -17,6 +17,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+
+import { Button } from "@/components/ui/button";
+
 type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
 
 type InventoryItem = {
@@ -901,206 +912,210 @@ export function InventoryList() {
                     )}
                 </section>
 
-                {adjustmentItem && (
-                    <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c2119]/50 p-4 backdrop-blur-[3px]"
-                        onMouseDown={(event) => {
-                            if (event.target === event.currentTarget) {
-                                closeAdjustment();
-                            }
-                        }}
-                    >
-                        <div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="inventory-adjustment-title"
-                            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e8e6de] bg-[#fdfcf8] shadow-2xl"
-                        >
-                            <div className="border-b border-[#eeece5] px-6 py-5">
-                                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#85867b]">
-                                    Inventory management
-                                </p>
 
-                                <h2
-                                    id="inventory-adjustment-title"
-                                    className="mt-2 font-serif text-2xl text-[#25291f]"
-                                >
-                                    Adjust stock
-                                </h2>
+                <Dialog
+                    open={!!adjustmentItem}
+                    onOpenChange={(open) => {
+                        if (!open) closeAdjustment();
+                    }}
+                >
+                    <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden border-[#e8e6de] bg-[#fdfcf8] p-0 shadow-2xl sm:max-w-lg">
+                        {/* Header */}
+                        <DialogHeader className="shrink-0 border-b border-[#eeece5] px-6 py-5 text-left">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#85867b]">
+                                Inventory management
+                            </p>
 
-                                <p className="mt-1 text-sm text-[#85867b]">
-                                    Update the inventory for this product variant.
-                                </p>
-                            </div>
+                            <DialogTitle className="mt-2 font-serif text-2xl font-normal text-[#25291f]">
+                                Adjust stock
+                            </DialogTitle>
 
-                            <div className="space-y-5 p-6">
-                                {/* Selected variant */}
-                                <div className="rounded-xl border border-[#e8e6de] bg-[#f8f7f2] p-4">
-                                    <p className="text-sm font-semibold text-[#303429]">
-                                        {adjustmentItem.variant.product.name}
-                                    </p>
+                            <DialogDescription className="text-sm text-[#85867b]">
+                                Update the inventory for this product variant.
+                            </DialogDescription>
+                        </DialogHeader>
 
-                                    <p className="mt-1 break-all text-xs text-[#85867b]">
-                                        {adjustmentItem.variant.sku}
-                                    </p>
+                        {adjustmentItem && (
+                            <>
+                                {/* Scrollable content */}
+                                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 py-5">
 
-                                    <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[#e8e6de] pt-3">
-                                        <div>
-                                            <p className="text-[10px] text-[#929287]">
-                                                TOTAL
-                                            </p>
-                                            <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
-                                                {adjustmentItem.quantity}
-                                            </p>
+                                    {/* Selected variant */}
+                                    <div className="rounded-xl border border-[#e8e6de] bg-[#f8f7f2] p-4">
+                                        <p className="text-sm font-semibold text-[#303429]">
+                                            {adjustmentItem.variant.product.name}
+                                        </p>
+
+                                        <p className="mt-1 break-all text-xs text-[#85867b]">
+                                            {adjustmentItem.variant.sku}
+                                        </p>
+
+                                        <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[#e8e6de] pt-3">
+                                            <div>
+                                                <p className="text-[10px] text-[#929287]">
+                                                    TOTAL
+                                                </p>
+                                                <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
+                                                    {adjustmentItem.quantity}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <p className="text-[10px] text-[#929287]">
+                                                    RESERVED
+                                                </p>
+                                                <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
+                                                    {adjustmentItem.reservedQuantity}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <p className="text-[10px] text-[#929287]">
+                                                    AVAILABLE
+                                                </p>
+                                                <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
+                                                    {adjustmentItem.availableQuantity}
+                                                </p>
+                                            </div>
                                         </div>
+                                    </div>
 
-                                        <div>
-                                            <p className="text-[10px] text-[#929287]">
-                                                RESERVED
-                                            </p>
-                                            <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
-                                                {adjustmentItem.reservedQuantity}
-                                            </p>
-                                        </div>
+                                    {/* Adjustment type */}
+                                    <div>
+                                        <label
+                                            htmlFor="adjustment-type"
+                                            className="mb-2 block text-xs font-semibold text-[#55584d]"
+                                        >
+                                            Adjustment type
+                                        </label>
 
-                                        <div>
-                                            <p className="text-[10px] text-[#929287]">
-                                                AVAILABLE
+                                        <select
+                                            id="adjustment-type"
+                                            value={adjustmentType}
+                                            onChange={(event) => {
+                                                setAdjustmentType(
+                                                    event.target.value as AdjustmentType
+                                                );
+                                                setAdjustmentQuantity("");
+                                                setAdjustmentReason("");
+                                            }}
+                                            disabled={adjustmentSubmitting}
+                                            className="h-11 w-full rounded-lg border border-[#e8e6de] bg-white px-3 text-sm text-[#303429] outline-none focus:border-[#858b75] disabled:opacity-60"
+                                        >
+                                            <option value="STOCK_IN">Stock In</option>
+                                            <option value="STOCK_OUT">Stock Out</option>
+                                            <option value="RETURN">Return</option>
+                                            <option value="ADJUSTMENT">
+                                                Set exact stock quantity
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    {/* Quantity */}
+                                    <div>
+                                        <label
+                                            htmlFor="adjustment-quantity"
+                                            className="mb-2 block text-xs font-semibold text-[#55584d]"
+                                        >
+                                            {adjustmentType === "ADJUSTMENT"
+                                                ? "New total stock quantity"
+                                                : "Quantity"}
+                                        </label>
+
+                                        <input
+                                            id="adjustment-quantity"
+                                            type="number"
+                                            min={
+                                                adjustmentType === "ADJUSTMENT"
+                                                    ? adjustmentItem.reservedQuantity
+                                                    : 1
+                                            }
+                                            step="1"
+                                            value={adjustmentQuantity}
+                                            onChange={(event) =>
+                                                setAdjustmentQuantity(event.target.value)
+                                            }
+                                            disabled={adjustmentSubmitting}
+                                            placeholder={
+                                                adjustmentType === "ADJUSTMENT"
+                                                    ? String(adjustmentItem.quantity)
+                                                    : "Enter quantity"
+                                            }
+                                            className="h-11 w-full rounded-lg border border-[#e8e6de] bg-white px-3 text-sm text-[#303429] outline-none focus:border-[#858b75] disabled:opacity-60"
+                                        />
+
+                                        {adjustmentType === "ADJUSTMENT" && (
+                                            <p className="mt-2 text-xs text-[#85867b]">
+                                                This replaces the current total quantity. It
+                                                cannot be lower than reserved stock (
+                                                {adjustmentItem.reservedQuantity}).
                                             </p>
-                                            <p className="mt-1 text-lg font-semibold tabular-nums text-[#303429]">
-                                                {adjustmentItem.availableQuantity}
-                                            </p>
-                                        </div>
+                                        )}
+                                    </div>
+
+                                    {/* Reason */}
+                                    <div>
+                                        <label
+                                            htmlFor="adjustment-reason"
+                                            className="mb-2 block text-xs font-semibold text-[#55584d]"
+                                        >
+                                            Reason
+                                            {(adjustmentType === "STOCK_OUT" ||
+                                                adjustmentType === "ADJUSTMENT") && (
+                                                    <span className="ml-1 text-[#a34c40]">*</span>
+                                                )}
+                                        </label>
+
+                                        <textarea
+                                            id="adjustment-reason"
+                                            value={adjustmentReason}
+                                            onChange={(event) =>
+                                                setAdjustmentReason(event.target.value)
+                                            }
+                                            disabled={adjustmentSubmitting}
+                                            rows={3}
+                                            maxLength={500}
+                                            placeholder="Explain why this stock change is being made..."
+                                            className="w-full resize-y rounded-lg border border-[#e8e6de] bg-white px-3 py-3 text-sm text-[#303429] outline-none placeholder:text-[#aaa99f] focus:border-[#858b75] disabled:opacity-60"
+                                        />
+
+                                        <p className="mt-1 text-right text-[10px] text-[#929287]">
+                                            {adjustmentReason.length}/500
+                                        </p>
                                     </div>
                                 </div>
 
-                                {/* Adjustment type */}
-                                <div>
-                                    <label
-                                        htmlFor="adjustment-type"
-                                        className="mb-2 block text-xs font-semibold text-[#55584d]"
-                                    >
-                                        Adjustment type
-                                    </label>
-
-                                    <select
-                                        id="adjustment-type"
-                                        value={adjustmentType}
-                                        onChange={(event) => {
-                                            setAdjustmentType(
-                                                event.target.value as AdjustmentType
-                                            );
-                                            setAdjustmentQuantity("");
-                                            setAdjustmentReason("");
-                                        }}
+                                {/* Fixed footer */}
+                                <DialogFooter className="shrink-0 flex-col-reverse gap-2 border-t border-[#eeece5] bg-[#faf9f5] px-6 py-4 sm:flex-row sm:justify-end">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={closeAdjustment}
                                         disabled={adjustmentSubmitting}
-                                        className="h-11 w-full rounded-lg border border-[#e8e6de] bg-white px-3 text-sm text-[#303429] outline-none focus:border-[#858b75] disabled:opacity-60"
+                                        className="h-10 border-[#deddd4] bg-white px-5 text-sm font-medium text-[#55584d] hover:bg-[#f1f0e9]"
                                     >
-                                        <option value="STOCK_IN">Stock In</option>
-                                        <option value="STOCK_OUT">Stock Out</option>
-                                        <option value="RETURN">Return</option>
-                                        <option value="ADJUSTMENT">Set exact stock quantity</option>
-                                    </select>
-                                </div>
+                                        Cancel
+                                    </Button>
 
-                                {/* Quantity */}
-                                <div>
-                                    <label
-                                        htmlFor="adjustment-quantity"
-                                        className="mb-2 block text-xs font-semibold text-[#55584d]"
+                                    <Button
+                                        type="button"
+                                        onClick={() => void submitAdjustment()}
+                                        disabled={
+                                            adjustmentSubmitting ||
+                                            adjustmentQuantity.trim() === ""
+                                        }
+                                        className="h-10 bg-[#293023] px-5 text-sm font-semibold text-[#f7f5ec] hover:bg-[#414b36] disabled:cursor-not-allowed"
                                     >
-                                        {adjustmentType === "ADJUSTMENT"
-                                            ? "New total stock quantity"
-                                            : "Quantity"}
-                                    </label>
+                                        {adjustmentSubmitting
+                                            ? "Updating stock..."
+                                            : "Confirm adjustment"}
+                                    </Button>
+                                </DialogFooter>
+                            </>
+                        )}
+                    </DialogContent>
+                </Dialog>
 
-                                    <input
-                                        id="adjustment-quantity"
-                                        type="number"
-                                        min={adjustmentType === "ADJUSTMENT"
-                                            ? adjustmentItem.reservedQuantity
-                                            : 1}
-                                        step="1"
-                                        value={adjustmentQuantity}
-                                        onChange={(event) =>
-                                            setAdjustmentQuantity(event.target.value)
-                                        }
-                                        disabled={adjustmentSubmitting}
-                                        placeholder={
-                                            adjustmentType === "ADJUSTMENT"
-                                                ? String(adjustmentItem.quantity)
-                                                : "Enter quantity"
-                                        }
-                                        className="h-11 w-full rounded-lg border border-[#e8e6de] bg-white px-3 text-sm text-[#303429] outline-none focus:border-[#858b75] disabled:opacity-60"
-                                    />
-
-                                    {adjustmentType === "ADJUSTMENT" && (
-                                        <p className="mt-2 text-xs text-[#85867b]">
-                                            This replaces the current total quantity. It cannot
-                                            be lower than reserved stock (
-                                            {adjustmentItem.reservedQuantity}).
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Reason */}
-                                <div>
-                                    <label
-                                        htmlFor="adjustment-reason"
-                                        className="mb-2 block text-xs font-semibold text-[#55584d]"
-                                    >
-                                        Reason
-                                        {(adjustmentType === "STOCK_OUT" ||
-                                            adjustmentType === "ADJUSTMENT") && (
-                                                <span className="ml-1 text-[#a34c40]">*</span>
-                                            )}
-                                    </label>
-
-                                    <textarea
-                                        id="adjustment-reason"
-                                        value={adjustmentReason}
-                                        onChange={(event) =>
-                                            setAdjustmentReason(event.target.value)
-                                        }
-                                        disabled={adjustmentSubmitting}
-                                        rows={3}
-                                        maxLength={500}
-                                        placeholder="Explain why this stock change is being made..."
-                                        className="w-full resize-y rounded-lg border border-[#e8e6de] bg-white px-3 py-3 text-sm text-[#303429] outline-none placeholder:text-[#aaa99f] focus:border-[#858b75] disabled:opacity-60"
-                                    />
-
-                                    <p className="mt-1 text-right text-[10px] text-[#929287]">
-                                        {adjustmentReason.length}/500
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Actions */}
-                            <div className="flex flex-col-reverse gap-2 border-t border-[#eeece5] bg-[#faf9f5] px-6 py-4 sm:flex-row sm:justify-end">
-                                <button
-                                    type="button"
-                                    onClick={closeAdjustment}
-                                    disabled={adjustmentSubmitting}
-                                    className="h-10 rounded-lg border border-[#deddd4] bg-white px-5 text-sm font-medium text-[#55584d] transition hover:bg-[#f1f0e9] disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => void submitAdjustment()}
-                                    disabled={
-                                        adjustmentSubmitting ||
-                                        adjustmentQuantity.trim() === ""
-                                    }
-                                    className="h-10 rounded-lg bg-[#293023] px-5 text-sm font-semibold text-[#f7f5ec] transition hover:bg-[#414b36] disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {adjustmentSubmitting ? "Updating stock..." : "Confirm adjustment"}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );
