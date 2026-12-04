@@ -1,7 +1,7 @@
 
 "use client";
 
-import { ArrowUpRight, Images } from "lucide-react";
+import { ArrowUpRight, Images, Pencil } from "lucide-react";
 import Link from "next/link";
 import {
     useCallback,
@@ -584,13 +584,23 @@ export function ProductDetail({ productId }: { productId: string }) {
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => setReloadKey((key) => key + 1)}
-                        className="rounded-full border border-[#dcdace] bg-white px-4 py-2.5 text-xs font-semibold text-[#39432e] transition hover:border-[#39432e]"
-                    >
-                        ↻ Refresh details
-                    </button>
+                    <div className="flex flex-col gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setReloadKey((key) => key + 1)}
+                            className="rounded-full border border-[#dcdace] bg-white px-4 py-2.5 text-xs font-semibold text-[#39432e] transition hover:border-[#39432e]"
+                        >
+                            ↻ Refresh details
+                        </button>
+                        <Link
+                            href={`/admin/products/${productId}/edit`}
+                            className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 mb-2 text-sm font-medium transition hover:bg-muted"
+                        >
+                            <Pencil className="size-4" />
+                            Edit product
+                        </Link>
+                    </div>
+
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-[0.92fr_1.08fr]">

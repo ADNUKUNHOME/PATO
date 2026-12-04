@@ -209,6 +209,7 @@ const updateProductVariantSchema = z
 
         isActive: z.boolean().optional(),
         sortOrder: z.number().int().nonnegative().optional(),
+        lowStockThreshold: z.number().int().nonnegative().optional(),
     })
     .strict()
     .superRefine((variant, ctx) => {
