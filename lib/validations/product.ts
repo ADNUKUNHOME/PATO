@@ -249,6 +249,8 @@ export const updateProductSchema = z
 
         gender: z.enum(["MEN", "WOMEN", "UNISEX"]).optional(),
 
+        status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+
         categoryId: z.string().trim().min(1).optional(),
 
         material: z.string().trim().nullable().optional(),

@@ -179,6 +179,37 @@ export async function PATCH(
                     throw new Error("PRODUCT_NOT_FOUND");
                 }
 
+                // Validate and prepare product lifecycle transitions.
+                const statusUpdate: Prisma.ProductUncheckedUpdateInput = {};
+
+                if (data.status && data.status !== existingProduct.status) {
+                    const now = new Date();
+
+                    if (
+                        existingProduct.status === "DRAFT" &&
+                        data.status === "ACTIVE"
+                    ) {
+                        statusUpdate.status = "ACTIVE";
+                        statusUpdate.publishedAt = now;
+                        statusUpdate.archivedAt = null;
+                    } else if (
+                        existingProduct.status === "ACTIVE" &&
+                        data.status === "ARCHIVED"
+                    ) {
+                        statusUpdate.status = "ARCHIVED";
+                        statusUpdate.archivedAt = now;
+                    } else if (
+                        existingProduct.status === "ARCHIVED" &&
+                        data.status === "ACTIVE"
+                    ) {
+                        statusUpdate.status = "ACTIVE";
+                        statusUpdate.publishedAt = existingProduct.publishedAt ?? now;
+                        statusUpdate.archivedAt = null;
+                    } else {
+                        throw new Error("INVALID_STATUS_TRANSITION");
+                    }
+                }
+
                 // Validate category if it is being changed.
                 if (data.categoryId) {
                     const category = await tx.category.findUnique({
@@ -309,9 +340,14 @@ export async function PATCH(
                     ...productData
                 } = data;
 
+                delete productData.status;
+
                 await tx.product.update({
                     where: { id: productId },
-                    data: productData,
+                    data: {
+                        ...productData,
+                        ...statusUpdate,
+                    },
                 });
 
 
@@ -417,6 +453,7 @@ export async function PATCH(
             );
         }
 
+
         if (error instanceof Error) {
             const errors: Record<string, { status: number; message: string }> = {
                 PRODUCT_NOT_FOUND: {
@@ -446,6 +483,10 @@ export async function PATCH(
                 DUPLICATE_VARIANT_COMBINATION: {
                     status: 409,
                     message: "A size and colour combination already exists.",
+                },
+                INVALID_STATUS_TRANSITION: {
+                    status: 409,
+                    message: "This product status transition is not allowed.",
                 },
             };
 

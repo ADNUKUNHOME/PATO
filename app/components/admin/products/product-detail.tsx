@@ -10,6 +10,7 @@ import {
     useState,
     type ReactNode,
 } from "react";
+import { toast } from "sonner";
 
 type ProductStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 type ProductGender = "MEN" | "WOMEN" | "UNISEX";
@@ -121,7 +122,7 @@ const statusLabel: Record<ProductStatus, string> = {
 const statusStyle: Record<ProductStatus, string> = {
     ACTIVE: "bg-emerald-50 text-emerald-800 ring-emerald-700/10",
     DRAFT: "bg-amber-50 text-amber-800 ring-amber-700/10",
-    ARCHIVED: "bg-stone-100 text-stone-600 ring-stone-500/10",
+    ARCHIVED: "bg-red-100 text-red-600 ring-red-500/10",
 };
 
 function SectionHeading({
@@ -379,6 +380,8 @@ export function ProductDetail({ productId }: { productId: string }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
+    const [statusUpdating, setStatusUpdating] = useState(false);
+
 
     const loadProduct = useCallback(async (signal: AbortSignal) => {
         setLoading(true);
@@ -427,6 +430,67 @@ export function ProductDetail({ productId }: { productId: string }) {
 
         return () => controller.abort();
     }, [loadProduct, reloadKey]);
+
+
+    const updateProductStatus = async (nextStatus: ProductStatus) => {
+        if (!product || statusUpdating) return;
+
+        if (
+            nextStatus === "ARCHIVED" &&
+            !window.confirm(
+                `Are you sure you want to archive "${product.name}"?`,
+            )
+        ) {
+            return;
+        }
+
+        setStatusUpdating(true);
+
+        try {
+            const response = await fetch(
+                `/api/admin/products/${encodeURIComponent(productId)}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        status: nextStatus,
+                    }),
+                },
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to update product status.",
+                );
+            }
+
+            if (!data.product) {
+                throw new Error("The updated product response was incomplete.");
+            }
+
+            setProduct(data.product as Product);
+
+            const messages: Record<ProductStatus, string> = {
+                DRAFT: "Product saved as draft.",
+                ACTIVE: "Product published successfully.",
+                ARCHIVED: "Product archived successfully.",
+            };
+
+            toast.success(messages[nextStatus]);
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong while updating the product.",
+            );
+        } finally {
+            setStatusUpdating(false);
+        }
+    };
 
     const metrics = useMemo(() => {
         if (!product) return null;
@@ -584,21 +648,57 @@ export function ProductDetail({ productId }: { productId: string }) {
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 sm:min-w-47.5">
                         <button
                             type="button"
                             onClick={() => setReloadKey((key) => key + 1)}
-                            className="rounded-full border border-[#dcdace] bg-white px-4 py-2.5 text-xs font-semibold text-[#39432e] transition hover:border-[#39432e]"
+                            disabled={loading || statusUpdating}
+                            className="rounded-full border border-[#dcdace] bg-white px-4 py-2.5 text-xs font-semibold text-[#39432e] transition hover:border-[#39432e] disabled:opacity-50"
                         >
                             ↻ Refresh details
                         </button>
+
+                        {product.status === "DRAFT" && (
+                            <button
+                                type="button"
+                                onClick={() => void updateProductStatus("ACTIVE")}
+                                disabled={statusUpdating}
+                                className="rounded-xl bg-[#293023] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#414a37] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {statusUpdating ? "Updating..." : "Publish product"}
+                            </button>
+                        )}
+
+                        {product.status === "ACTIVE" && (
+                            <button
+                                type="button"
+                                onClick={() => void updateProductStatus("ARCHIVED")}
+                                disabled={statusUpdating}
+                                className="rounded-xl border border-[#dcdace] bg-white px-4 py-2.5 text-sm font-semibold text-[#55574e] transition hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {statusUpdating ? "Updating..." : "Archive product"}
+                            </button>
+                        )}
+
+                        {product.status === "ARCHIVED" && (
+                            <button
+                                type="button"
+                                onClick={() => void updateProductStatus("ACTIVE")}
+                                disabled={statusUpdating}
+                                className="rounded-xl bg-[#293023] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#414a37] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {statusUpdating ? "Updating..." : "Restore product"}
+                            </button>
+                        )}
+
                         <Link
                             href={`/admin/products/${productId}/edit`}
-                            className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 mb-2 text-sm font-medium transition hover:bg-muted"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition hover:bg-muted"
                         >
                             <Pencil className="size-4" />
                             Edit product
                         </Link>
+
                     </div>
 
                 </div>
