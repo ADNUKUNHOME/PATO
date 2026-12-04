@@ -22,6 +22,11 @@ const navigation = [
         section: "CATALOG",
     },
     {
+        label: "Inventory",
+        href: "/admin/inventory",
+        section: "CATALOG",
+    },
+    {
         label: "Categories",
         href: "/admin/categories",
         section: "CATALOG",
