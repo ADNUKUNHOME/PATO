@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import SignInForm from "@/app/components/auth/sign-in-form";
+import { redirectAuthenticatedUser } from "@/lib/auth/redirect-authenticated-user";
 
 export const metadata: Metadata = {
     title: "Sign In",
@@ -18,7 +19,9 @@ export const metadata: Metadata = {
     },
 };
 
-export default function SignInPage() {
+export default async function SignInPage() {
+    await redirectAuthenticatedUser();
+
     return (
         <main className="relative min-h-dvh overflow-hidden bg-(--pato-auth-background) font-brand text-pato-forest">
 

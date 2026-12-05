@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 import SignUpForm from "@/app/components/auth/sign-up-form";
+import { redirectAuthenticatedUser } from "@/lib/auth/redirect-authenticated-user";
 
 export const metadata: Metadata = {
     title: "Create Your Account",
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
     },
 };
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+    await redirectAuthenticatedUser();
+
     return (
         <main className="grid min-h-dvh grid-cols-1 font-brand lg:grid-cols-[0.92fr_1.08fr]">
 
@@ -33,14 +36,14 @@ export default function SignUpPage() {
                 {/* Background artwork */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-44 top-[16%] aspect-square w-[min(90vw,680px)] rounded-full border border-pato-ivory/[0.10]"
+                    className="pointer-events-none absolute -right-44 top-[16%] aspect-square w-[min(90vw,680px)] rounded-full border border-pato-ivory/10"
                 >
-                    <div className="absolute inset-[12%] rounded-full border border-pato-ivory/[0.09]" />
+                    <div className="absolute inset-[12%] rounded-full border border-pato-ivory/9" />
                     <div className="absolute inset-[25%] rounded-full border border-pato-olive/25" />
-                    <div className="absolute inset-[38%] rounded-full border border-pato-ivory/[0.08]" />
+                    <div className="absolute inset-[38%] rounded-full border border-pato-ivory/8" />
 
-                    <div className="absolute left-1/2 top-0 h-full w-px bg-pato-ivory/[0.06]" />
-                    <div className="absolute left-0 top-1/2 h-px w-full bg-pato-ivory/[0.06]" />
+                    <div className="absolute left-1/2 top-0 h-full w-px bg-pato-ivory/6" />
+                    <div className="absolute left-0 top-1/2 h-px w-full bg-pato-ivory/6" />
                 </div>
 
                 {/* Oversized background typography */}
@@ -100,7 +103,7 @@ export default function SignUpPage() {
                         </span>
                     </h1>
 
-                    <p className="mt-9 max-w-[330px] text-xs leading-7 text-pato-ivory/65 sm:text-sm">
+                    <p className="mt-9 max-w-82.5 text-xs leading-7 text-pato-ivory/65 sm:text-sm">
                         Style is personal. Your everyday should be too.
                         Discover a different perspective with PATO.
                     </p>
@@ -126,7 +129,7 @@ export default function SignUpPage() {
             </section>
 
             {/* Registration environment */}
-            <section className="relative flex min-h-[650px] flex-col bg-[var(--pato-auth-background)] px-6 py-7 sm:px-10 sm:py-9 lg:min-h-dvh lg:px-14 lg:py-10 xl:px-24">
+            <section className="relative flex min-h-162.5 flex-col bg-(--pato-auth-background) px-6 py-7 sm:px-10 sm:py-9 lg:min-h-dvh lg:px-14 lg:py-10 xl:px-24">
 
                 {/* Navigation */}
                 <div className="flex items-center justify-end">
@@ -149,7 +152,7 @@ export default function SignUpPage() {
                 </div>
 
                 {/* Form content */}
-                <div className="my-auto w-full max-w-[550px] py-16 lg:py-20">
+                <div className="my-auto w-full max-w-137.5 py-16 lg:py-20">
                     <div className="mb-9">
                         <div className="mb-5 flex items-center gap-3">
                             <span className="h-px w-7 bg-pato-olive" />
@@ -167,7 +170,7 @@ export default function SignUpPage() {
                             </span>
                         </h2>
 
-                        <p className="mt-5 max-w-[370px] text-xs leading-6 text-[#77745F] sm:text-sm">
+                        <p className="mt-5 max-w-92.5 text-xs leading-6 text-[#77745F] sm:text-sm">
                             A little less ordinary. A little more you.
                             Create your PATO account and make it yours.
                         </p>
