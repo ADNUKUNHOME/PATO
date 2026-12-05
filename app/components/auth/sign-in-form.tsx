@@ -66,7 +66,6 @@ export default function SignInForm() {
             const { data, error } = await authClient.signIn.email({
                 email: values.email,
                 password: values.password,
-                callbackURL: "/",
             });
 
 
@@ -117,7 +116,13 @@ export default function SignInForm() {
                 description: "You're signed in successfully.",
             });
 
-            router.replace("/");
+            const destination =
+                data.user.role === "admin" ||
+                    data.user.role === "super_admin"
+                    ? "/admin"
+                    : "/";
+
+            router.replace(destination);
             router.refresh();
         } catch {
             setError("root.server", {

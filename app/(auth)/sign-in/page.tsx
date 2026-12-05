@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function SignInPage() {
     return (
-        <main className="relative min-h-dvh overflow-hidden bg-[var(--pato-auth-background)] font-brand text-pato-forest">
+        <main className="relative min-h-dvh overflow-hidden bg-(--pato-auth-background) font-brand text-pato-forest">
 
             {/* Editorial masthead */}
             <header className="relative z-20 flex items-start justify-between px-6 py-7 sm:px-10 sm:py-9 lg:px-16 xl:px-24">
@@ -65,15 +65,15 @@ export default function SignInPage() {
                 {/* Decorative editorial background */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-[38%] top-[8%] hidden size-[min(38vw,540px)] rounded-full border border-pato-forest/[0.08] lg:block"
+                    className="pointer-events-none absolute left-[38%] top-[8%] hidden size-[min(38vw,540px)] rounded-full border border-pato-forest/8 lg:block"
                 >
                     <div className="absolute inset-[14%] rounded-full border border-pato-forest/[0.07]" />
                     <div className="absolute inset-[29%] rounded-full border border-[#68734B]/15" />
-                    <div className="absolute inset-[44%] rounded-full border border-pato-forest/[0.06]" />
+                    <div className="absolute inset-[44%] rounded-full border border-pato-forest/6" />
                 </div>
 
                 {/* Left editorial statement */}
-                <div className="relative z-10 flex flex-col justify-center pb-12 pt-10 lg:min-h-[650px] lg:pb-20 lg:pt-10">
+                <div className="relative z-10 flex flex-col justify-center pb-12 pt-10 lg:min-h-162.5 lg:pb-20 lg:pt-10">
 
                     <div className="mb-8 flex items-center gap-3">
                         <span className="h-px w-9 bg-[#68734B]" />
@@ -102,7 +102,7 @@ export default function SignInPage() {
                         </h1>
                     </div>
 
-                    <p className="mt-9 max-w-[310px] text-xs leading-7 text-[#77745F] sm:text-sm">
+                    <p className="mt-9 max-w-77.5 text-xs leading-7 text-[#77745F] sm:text-sm">
                         Your space. Your choices. Your perspective.
                         Pick up where your everyday style left off.
                     </p>
@@ -135,7 +135,7 @@ export default function SignInPage() {
                         {/* Panel artwork */}
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute -right-28 -top-28 size-72 rounded-full border border-pato-ivory/[0.09]"
+                            className="pointer-events-none absolute -right-28 -top-28 size-72 rounded-full border border-pato-ivory/9"
                         >
                             <div className="absolute inset-[20%] rounded-full border border-pato-ivory/[0.07]" />
                             <div className="absolute inset-[40%] rounded-full border border-pato-olive/20" />
@@ -174,7 +174,7 @@ export default function SignInPage() {
                                     </span>
                                 </h2>
 
-                                <p className="mt-5 max-w-[300px] text-xs leading-6 text-pato-ivory/55">
+                                <p className="mt-5 max-w-75 text-xs leading-6 text-pato-ivory/55">
                                     Sign in to continue your PATO experience.
                                 </p>
                             </div>
