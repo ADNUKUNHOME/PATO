@@ -81,7 +81,6 @@ export async function getStoreProducts({
         prisma.product.findMany({
             where,
             orderBy: [
-                { publishedAt: "desc" },
                 orderBy,
                 { createdAt: "desc" },
             ],
@@ -106,7 +105,9 @@ export async function getStoreProducts({
                 images: {
                     where: {
                         OR: [
-                            { variantId: null },
+                            {
+                                variantId: null,
+                            },
                             {
                                 variant: {
                                     isActive: true,
@@ -115,8 +116,15 @@ export async function getStoreProducts({
                         ],
                     },
                     orderBy: [
-                        { isPrimary: "desc" },
-                        { sortOrder: "asc" },
+                        {
+                            variantId: "asc",
+                        },
+                        {
+                            isPrimary: "desc",
+                        },
+                        {
+                            sortOrder: "asc",
+                        },
                     ],
                     take: 1,
                     select: {
@@ -255,7 +263,6 @@ export async function getStoreProducts({
 
             availability: {
                 inStock: availableStock > 0,
-                availableStock,
             },
 
             sizes,

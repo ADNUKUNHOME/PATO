@@ -9,6 +9,8 @@ import {
 import SignInForm from "@/app/components/auth/sign-in-form";
 import { redirectAuthenticatedUser } from "@/lib/auth/redirect-authenticated-user";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
     title: "Sign In",
     description:
