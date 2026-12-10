@@ -1,5 +1,5 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import {
@@ -11,8 +11,10 @@ import { inventoryMovementQuerySchema } from "@/lib/validations/inventory";
 
 // GET /api/admin/inventory/movements
 export async function GET(request: Request) {
+    await connection();
+
     try {
-        await requireAdmin();
+        await requireAdmin(request.headers);
 
         const { searchParams } = new URL(request.url);
 

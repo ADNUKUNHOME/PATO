@@ -28,9 +28,11 @@ export class AuthorizationError extends Error {
     }
 }
 
-export async function getCurrentUser() {
+export async function getCurrentUser(requestHeaders?: Headers) {
+    const currentHeaders = requestHeaders ?? await headers();
+
     const session = await auth.api.getSession({
-        headers: await headers(),
+        headers: currentHeaders,
     });
 
     if (!session) {
@@ -53,8 +55,10 @@ export async function getCurrentUser() {
     };
 }
 
-export async function requireAuthenticatedUser() {
-    const user = await getCurrentUser();
+export async function requireAuthenticatedUser(
+    requestHeaders?: Headers,
+) {
+    const user = await getCurrentUser(requestHeaders);
 
     if (!user) {
         throw new AuthorizationError(
@@ -68,8 +72,9 @@ export async function requireAuthenticatedUser() {
 
 export async function requireRole(
     allowedRoles: readonly UserRole[],
+    requestHeaders?: Headers,
 ) {
-    const user = await requireAuthenticatedUser();
+    const user = await requireAuthenticatedUser(requestHeaders);
 
     if (!allowedRoles.some((role) => role === user.role)) {
         throw new AuthorizationError(
@@ -81,10 +86,16 @@ export async function requireRole(
     return user;
 }
 
-export async function requireAdmin() {
-    return requireRole(["admin", "super_admin"]);
+export async function requireAdmin(requestHeaders?: Headers) {
+    return requireRole(
+        ["admin", "super_admin"],
+        requestHeaders,
+    );
 }
 
-export async function requireSuperAdmin() {
-    return requireRole(["super_admin"]);
+export async function requireSuperAdmin(requestHeaders?: Headers) {
+    return requireRole(
+        ["super_admin"],
+        requestHeaders,
+    );
 }

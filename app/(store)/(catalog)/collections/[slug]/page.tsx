@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import ProductGrid from "@/app/components/store/product/product-grid";
@@ -53,7 +54,17 @@ type CollectionPageProps = {
     }>;
 };
 
-export default async function CollectionPage({
+export default function CollectionPage({
+    params,
+}: CollectionPageProps) {
+    return (
+        <Suspense fallback={<CollectionLoading />}>
+            <CollectionContent params={params} />
+        </Suspense>
+    );
+}
+
+async function CollectionContent({
     params,
 }: CollectionPageProps) {
     const { slug } = await params;
@@ -101,6 +112,37 @@ export default async function CollectionPage({
             </div>
 
             <ProductGrid products={items} />
+        </section>
+    );
+}
+
+function CollectionLoading() {
+    return (
+        <section className="mx-auto w-full max-w-[1600px] px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:px-12">
+            <div className="mb-12 border-b border-pato-forest/15 pb-8 sm:mb-16 sm:pb-12">
+                <div className="mb-5 h-3 w-28 animate-pulse rounded bg-pato-forest/10" />
+
+                <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                    <div className="h-16 w-64 max-w-full animate-pulse rounded bg-pato-forest/10 sm:h-20" />
+
+                    <div className="h-12 w-full max-w-sm animate-pulse rounded bg-pato-forest/10" />
+                </div>
+
+                <div className="mt-8 flex justify-between">
+                    <div className="h-3 w-16 animate-pulse rounded bg-pato-forest/10" />
+                    <div className="h-3 w-20 animate-pulse rounded bg-pato-forest/10" />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                    <div key={index}>
+                        <div className="aspect-4/5 animate-pulse rounded-sm bg-pato-forest/10" />
+                        <div className="mt-4 h-3 w-3/4 animate-pulse rounded bg-pato-forest/10" />
+                        <div className="mt-3 h-3 w-1/3 animate-pulse rounded bg-pato-forest/10" />
+                    </div>
+                ))}
+            </div>
         </section>
     );
 }
