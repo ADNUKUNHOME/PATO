@@ -282,3 +282,181 @@ export async function getStoreProducts({
         },
     };
 }
+
+
+
+export async function getStoreProductBySlug(slug: string) {
+    const product = await prisma.product.findFirst({
+        where: {
+            slug,
+            status: "ACTIVE",
+            category: {
+                isActive: true,
+            },
+            variants: {
+                some: {
+                    isActive: true,
+                },
+            },
+        },
+        select: {
+            id: true,
+            name: true,
+            slug: true,
+            shortDescription: true,
+            description: true,
+            gender: true,
+            material: true,
+            fit: true,
+            careInstructions: true,
+            attributes: true,
+            seoTitle: true,
+            seoDescription: true,
+
+            category: {
+                select: {
+                    name: true,
+                    slug: true,
+                },
+            },
+
+            images: {
+                where: {
+                    OR: [
+                        { variantId: null },
+                        {
+                            variant: {
+                                isActive: true,
+                            },
+                        },
+                    ],
+                },
+                orderBy: [
+                    { isPrimary: "desc" },
+                    { sortOrder: "asc" },
+                ],
+                select: {
+                    id: true,
+                    variantId: true,
+                    url: true,
+                    altText: true,
+                    isPrimary: true,
+                    sortOrder: true,
+                },
+            },
+
+            variants: {
+                where: {
+                    isActive: true,
+                },
+                orderBy: {
+                    sortOrder: "asc",
+                },
+                select: {
+                    id: true,
+                    sku: true,
+                    price: true,
+                    compareAtPrice: true,
+                    currency: true,
+
+                    size: {
+                        select: {
+                            id: true,
+                            name: true,
+                            code: true,
+                            type: true,
+                            sortOrder: true,
+                        },
+                    },
+
+                    color: {
+                        select: {
+                            id: true,
+                            name: true,
+                            slug: true,
+                            hexCode: true,
+                        },
+                    },
+
+                    inventory: {
+                        select: {
+                            quantity: true,
+                            reservedQuantity: true,
+                        },
+                    },
+                },
+            },
+        },
+    });
+
+    if (!product) {
+        return null;
+    }
+
+    // Convert Prisma Decimal values into serializable strings.
+    const variants = product.variants.map((variant) => {
+        const quantity = variant.inventory?.quantity ?? 0;
+        const reserved = variant.inventory?.reservedQuantity ?? 0;
+        const availableStock = Math.max(0, quantity - reserved);
+
+        return {
+            id: variant.id,
+            sku: variant.sku,
+            price: variant.price.toString(),
+            compareAtPrice:
+                variant.compareAtPrice?.toString() ?? null,
+            currency: variant.currency,
+            size: variant.size,
+            color: variant.color,
+            availableStock,
+            inStock: availableStock > 0,
+        };
+    });
+
+    const sizes = Array.from(
+        new Map(
+            variants
+                .filter((variant) => variant.size)
+                .map((variant) => [
+                    variant.size!.id,
+                    variant.size!,
+                ])
+        ).values()
+    );
+
+    const colors = Array.from(
+        new Map(
+            variants
+                .filter((variant) => variant.color)
+                .map((variant) => [
+                    variant.color!.id,
+                    variant.color!,
+                ])
+        ).values()
+    );
+
+    return {
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        shortDescription: product.shortDescription,
+        description: product.description,
+        gender: product.gender,
+        material: product.material,
+        fit: product.fit,
+        careInstructions: product.careInstructions,
+        attributes: product.attributes,
+        seoTitle: product.seoTitle,
+        seoDescription: product.seoDescription,
+        category: product.category,
+        images: product.images,
+        variants,
+        sizes,
+        colors,
+    };
+}
+
+
+export type StoreProductDetail = NonNullable<
+    Awaited<ReturnType<typeof getStoreProductBySlug>>
+>;
