@@ -19,6 +19,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
+import { useCart } from "../cart/cart-provider";
 
 const navigation = [
     {
@@ -47,6 +48,7 @@ export default function StoreHeader() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [isHeaderVisible, setIsHeaderVisible] = useState(true);
     const lastScrollY = useRef(0);
+    const { itemCount } = useCart();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -116,7 +118,7 @@ export default function StoreHeader() {
 
             {/* Main masthead */}
             <div className="mx-auto max-w-[1600px] px-5 md:px-8 lg:px-12">
-                <div className="relative flex h-[72px] items-center justify-between md:h-[68px]">
+                <div className="relative flex h-18 items-center justify-between md:h-17">
                     {/* Mobile menu */}
                     <div className="flex items-center md:hidden">
                         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
@@ -130,7 +132,7 @@ export default function StoreHeader() {
 
                             <DialogContent
                                 showCloseButton
-                                className="left-0 top-0 h-[100dvh] w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-pato-forest p-0 text-pato-ivory data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left sm:max-w-none"
+                                className="left-0 top-0 h-dvh w-full max-w-none translate-x-0 translate-y-0 overflow-y-auto rounded-none border-0 bg-pato-forest p-0 text-pato-ivory data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left sm:max-w-none"
                             >
                                 <div className="flex min-h-full flex-col px-6 pb-8 pt-8">
                                     <div className="mb-12 flex items-center justify-between pr-10">
@@ -146,7 +148,7 @@ export default function StoreHeader() {
                                         THE COLLECTIONS
                                     </DialogTitle>
 
-                                    <DialogDescription className="mb-8 max-w-[260px] text-sm leading-6 text-pato-ivory/55">
+                                    <DialogDescription className="mb-8 max-w-65 text-sm leading-6 text-pato-ivory/55">
                                         Find your everyday. Explore the PATO collection.
                                     </DialogDescription>
 
@@ -157,7 +159,7 @@ export default function StoreHeader() {
                                                     key={item.href}
                                                     href={item.href}
                                                     onClick={() => setMenuOpen(false)}
-                                                    className="group flex min-h-[76px] items-center justify-between border-b border-pato-ivory/20 py-4 transition-colors hover:text-pato-olive"
+                                                    className="group flex min-h-19 items-center justify-between border-b border-pato-ivory/20 py-4 transition-colors hover:text-pato-olive"
                                                 >
                                                     <span className="flex items-center gap-5">
                                                         <span className="text-[10px] tracking-wider text-pato-olive">
@@ -236,31 +238,49 @@ export default function StoreHeader() {
                             ACCOUNT
                         </Link>
 
-                        <span
-                            aria-label="Shopping bag coming soon"
-                            title="Shopping bag coming soon"
-                            className="flex cursor-not-allowed items-center gap-2 text-[10px] tracking-[0.14em] text-pato-ivory/45"
+                        <Link
+                            href="/cart"
+                            aria-label={`Shopping bag, ${itemCount} items`}
+                            className="flex items-center gap-2 text-[10px] tracking-[0.14em] transition-colors hover:text-pato-olive"
                         >
                             <ShoppingBag size={16} strokeWidth={1.5} />
                             BAG
-                        </span>
+                            <span className="text-pato-olive tabular-nums">
+                                ({itemCount})
+                            </span>
+                        </Link>
                     </div>
 
-                    {/* Mobile account shortcut */}
-                    <Link
-                        href={accountHref}
-                        onClick={handleAccountClick}
-                        aria-label="Your account"
-                        className="flex size-10 items-center justify-center rounded-full border border-pato-ivory/25 transition-colors hover:bg-pato-ivory/10 md:hidden"
-                    >
-                        <UserRound size={18} strokeWidth={1.5} />
-                    </Link>
+                    <div className="flex items-center gap-2 md:hidden">
+                        <Link
+                            href="/cart"
+                            aria-label={`Shopping bag, ${itemCount} items`}
+                            className="relative flex size-10 items-center justify-center rounded-full border border-pato-ivory/25 transition-colors hover:bg-pato-ivory/10"
+                        >
+                            <ShoppingBag size={18} strokeWidth={1.5} />
+
+                            {itemCount > 0 && (
+                                <span className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-pato-olive px-1 text-[9px] font-medium leading-4 text-pato-forest">
+                                    {itemCount > 99 ? "99+" : itemCount}
+                                </span>
+                            )}
+                        </Link>
+
+                        <Link
+                            href={accountHref}
+                            onClick={handleAccountClick}
+                            aria-label="Your account"
+                            className="flex size-10 items-center justify-center rounded-full border border-pato-ivory/25 transition-colors hover:bg-pato-ivory/10"
+                        >
+                            <UserRound size={18} strokeWidth={1.5} />
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Desktop navigation */}
                 <nav
                     aria-label="Main navigation"
-                    className="hidden h-[38px] items-center justify-center border-t border-pato-ivory/20 md:flex"
+                    className="hidden h-9.5 items-center justify-center border-t border-pato-ivory/20 md:flex"
                 >
                     <div className="flex h-full items-center gap-10 lg:gap-14">
                         {navigation.map((item) => (

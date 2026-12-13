@@ -48,7 +48,7 @@ export async function generateMetadata({
 function ProductDetailFallback() {
     return (
         <div className="mx-auto grid min-h-[70vh] max-w-[1600px] animate-pulse grid-cols-1 gap-10 px-4 py-10 lg:grid-cols-2 lg:px-10">
-            <div className="aspect-[4/5] bg-[#e9e6dc]" />
+            <div className="aspect-4/5 bg-[#e9e6dc]" />
             <div className="space-y-6 py-8">
                 <div className="h-3 w-24 bg-[#e2dfd5]" />
                 <div className="h-12 w-3/4 bg-[#e2dfd5]" />

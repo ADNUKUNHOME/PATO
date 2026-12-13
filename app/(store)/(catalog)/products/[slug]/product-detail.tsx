@@ -7,34 +7,12 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import type { StoreProductDetail } from "@/lib/store/products";
+import { useCart } from "@/app/components/store/cart/cart-provider";
 
 type Props = {
     product: StoreProductDetail;
 };
 
-type CartItem = {
-    productId: string;
-    slug: string;
-    name: string;
-    imageUrl: string | null;
-    variantId: string;
-    sku: string;
-    size: {
-        id: string;
-        name: string;
-        code: string;
-    } | null;
-    color: {
-        id: string;
-        name: string;
-        hexCode: string | null;
-    } | null;
-    unitPrice: string;
-    currency: string;
-    quantity: number;
-};
-
-const CART_STORAGE_KEY = "pato-cart-v1";
 
 function formatPrice(price: string, currency: string) {
     return new Intl.NumberFormat("en-IN", {
@@ -54,6 +32,8 @@ export default function ProductDetail({ product }: Props) {
     );
     const [quantity, setQuantity] = useState(1);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+    const { addItem, isMutating } = useCart();
 
     const selectedVariant = product.variants.find(
         (variant) => variant.id === selectedVariantId
@@ -162,7 +142,7 @@ export default function ProductDetail({ product }: Props) {
         }
     };
 
-    const addToBag = () => {
+    const addToBag = async () => {
         if (!selectedVariant || !selectedVariant.inStock) {
             toast.error("This variant is currently unavailable.");
             return;
@@ -173,60 +153,15 @@ export default function ProductDetail({ product }: Props) {
             return;
         }
 
-        const item: CartItem = {
-            productId: product.id,
-            slug: product.slug,
-            name: product.name,
-            imageUrl: activeImage?.url ?? product.images[0]?.url ?? null,
-            variantId: selectedVariant.id,
-            sku: selectedVariant.sku,
-            size: selectedVariant.size
-                ? {
-                    id: selectedVariant.size.id,
-                    name: selectedVariant.size.name,
-                    code: selectedVariant.size.code,
-                }
-                : null,
-            color: selectedVariant.color
-                ? {
-                    id: selectedVariant.color.id,
-                    name: selectedVariant.color.name,
-                    hexCode: selectedVariant.color.hexCode,
-                }
-                : null,
-            unitPrice: selectedVariant.price,
-            currency: selectedVariant.currency,
-            quantity,
-        };
-
         try {
-            const storedCart = localStorage.getItem(CART_STORAGE_KEY);
-            const cart: CartItem[] = storedCart
-                ? JSON.parse(storedCart)
-                : [];
-
-            const existingItem = cart.find(
-                (cartItem) => cartItem.variantId === item.variantId
-            );
-
-            if (existingItem) {
-                if (existingItem.quantity + quantity > availableStock) {
-                    toast.error("You have reached the available stock limit.");
-                    return;
-                }
-
-                existingItem.quantity += quantity;
-                existingItem.unitPrice = item.unitPrice;
-                existingItem.imageUrl = item.imageUrl;
-            } else {
-                cart.push(item);
-            }
-
-            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-
+            await addItem(selectedVariant.id, quantity);
             toast.success("Added to your bag.");
-        } catch {
-            toast.error("Unable to update your bag. Please try again.");
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to add this item. Please try again."
+            );
         }
     };
 
@@ -268,7 +203,7 @@ export default function ProductDetail({ product }: Props) {
                         {product.gender ?? "Collection"}
                     </Link>
                     <span>/</span>
-                    <span className="max-w-[180px] truncate text-[#182019]">
+                    <span className="max-w-45 truncate text-[#182019]">
                         {product.name}
                     </span>
                 </nav>
@@ -291,7 +226,7 @@ export default function ProductDetail({ product }: Props) {
                                             onClick={() => setActiveImageIndex(index)}
                                             aria-label={`View product image ${index + 1}`}
                                             aria-pressed={activeImageIndex === index}
-                                            className={`relative aspect-[4/5] w-[64px] shrink-0 overflow-hidden border transition sm:w-full ${activeImageIndex === index
+                                            className={`relative aspect-4/5 w-16 shrink-0 overflow-hidden border transition sm:w-full ${activeImageIndex === index
                                                 ? "border-[#283b29]"
                                                 : "border-transparent opacity-65 hover:opacity-100"
                                                 }`}
@@ -309,7 +244,7 @@ export default function ProductDetail({ product }: Props) {
                             )}
 
                             <div
-                                className={`relative order-1 aspect-[4/5] overflow-hidden bg-[#e9e6dc] ${galleryImages.length > 1 ? "sm:col-start-2" : "sm:col-start-1"
+                                className={`relative order-1 aspect-4/5 overflow-hidden bg-[#e9e6dc] ${galleryImages.length > 1 ? "sm:col-start-2" : "sm:col-start-1"
                                     }`}
                             >
                                 {activeImage ? (
@@ -530,10 +465,14 @@ export default function ProductDetail({ product }: Props) {
                         <button
                             type="button"
                             onClick={addToBag}
-                            disabled={!isInStock || !selectedVariant}
+                            disabled={!isInStock || !selectedVariant || isMutating}
                             className="flex min-h-14 w-full items-center justify-center bg-[#283b29] px-6 text-[11px] font-medium uppercase tracking-[0.2em] text-[#f5f2e9] transition-colors hover:bg-[#172719] disabled:cursor-not-allowed disabled:bg-[#9a9b8e]"
                         >
-                            {!isInStock ? "Sold out" : "Add to bag"}
+                            {!isInStock
+                                ? "Sold out"
+                                : isMutating
+                                    ? "Adding to bag..."
+                                    : "Add to bag"}
                         </button>
 
                         <p className="mt-3 text-center text-[10px] leading-5 text-[#88897e]">
