@@ -51,6 +51,8 @@ model User {
   phone         String? @unique
   phoneVerified Boolean @default(false)
 
+  cart Cart?
+
   // Application roles: customer, admin, super_admin.
   // Never allow a customer to change this field themselves.
   role String @default("customer")
@@ -321,6 +323,8 @@ model ProductVariant {
   inventory Inventory?
   images    ProductImage[]
 
+  cartItems CartItem[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -414,4 +418,57 @@ model InventoryMovement {
   @@index([referenceType, referenceId])
   @@index([createdByUserId])
   @@map("inventory_movements")
+}
+
+// -----------------------------------------------------
+// SHOPPING CART
+// Supports authenticated customers and guest customers.
+// -----------------------------------------------------
+
+model Cart {
+  id String @id @default(cuid())
+
+  // Exactly one ownership method must be present.
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // SHA-256 hash of the guest's secure random token.
+  // Never store the raw guest token in the database.
+  guestTokenHash String? @unique @db.VarChar(64)
+
+  // Guest carts expire; authenticated carts do not.
+  expiresAt DateTime?
+
+  items CartItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("carts")
+}
+
+// -----------------------------------------------------
+// SHOPPING CART ITEMS
+// Each item represents one product variant.
+// -----------------------------------------------------
+
+model CartItem {
+  id String @id @default(cuid())
+
+  cartId String
+  cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  quantity Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // One entry per variant in each cart.
+  @@unique([cartId, variantId])
+  @@index([variantId])
+  @@map("cart_items")
 }
