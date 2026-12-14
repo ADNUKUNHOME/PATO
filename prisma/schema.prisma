@@ -37,6 +37,24 @@ enum InventoryMovementType {
   RETURN
 }
 
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
 // -----------------------------------------------------
 // USER MANAGEMENT
 // -----------------------------------------------------
@@ -51,7 +69,8 @@ model User {
   phone         String? @unique
   phoneVerified Boolean @default(false)
 
-  cart Cart?
+  cart   Cart?
+  orders Order[]
 
   // Application roles: customer, admin, super_admin.
   // Never allow a customer to change this field themselves.
@@ -471,4 +490,204 @@ model CartItem {
   @@unique([cartId, variantId])
   @@index([variantId])
   @@map("cart_items")
+}
+
+// -----------------------------------------------------
+// ORDERS
+// -----------------------------------------------------
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique
+
+  // Nullable to support guest checkout.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Guest contact details.
+  guestName  String?
+  guestEmail String?
+  guestPhone String?
+
+  status OrderStatus @default(PENDING_PAYMENT)
+
+  currency String @default("INR") @db.Char(3)
+
+  subtotal       Decimal @db.Decimal(10, 2)
+  shippingAmount Decimal @default(0) @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @db.Decimal(10, 2)
+  taxAmount      Decimal @default(0) @db.Decimal(10, 2)
+  totalAmount    Decimal @db.Decimal(10, 2)
+
+  // Inventory reservation lifecycle.
+  stockReservedAt      DateTime?
+  stockReleasedAt      DateTime?
+  reservationExpiresAt DateTime?
+
+  items         OrderItem[]
+  address       OrderAddress?
+  payments      Payment[]
+  statusHistory OrderStatusHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([reservationExpiresAt])
+  @@map("orders")
+}
+
+// -----------------------------------------------------
+// ORDER ITEMS
+// Immutable product and pricing snapshots.
+// -----------------------------------------------------
+
+model OrderItem {
+  id String @id @default(cuid())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Historical snapshots: deliberately not dependent
+  // on the current product catalogue.
+  productId    String?
+  variantId    String?
+  productName  String
+  productSlug  String
+  sku          String
+  variantLabel String?
+
+  sizeName  String?
+  colorName String?
+  imageUrl  String? @db.Text
+
+  quantity Int
+
+  unitPrice      Decimal  @db.Decimal(10, 2)
+  compareAtPrice Decimal? @db.Decimal(10, 2)
+  lineTotal      Decimal  @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+  @@map("order_items")
+}
+
+// -----------------------------------------------------
+// ORDER ADDRESS
+// Shipping and billing use the same address snapshot.
+// -----------------------------------------------------
+
+model OrderAddress {
+  id String @id @default(cuid())
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  fullName       String
+  phone          String
+  alternatePhone String?
+
+  addressLine1 String
+  addressLine2 String?
+  landmark     String?
+
+  city        String
+  state       String
+  postalCode  String
+  countryCode String @default("IN") @db.Char(2)
+
+  createdAt DateTime @default(now())
+
+  @@map("order_addresses")
+}
+
+// -----------------------------------------------------
+// PAYMENTS
+// Razorpay payment attempts.
+// -----------------------------------------------------
+
+model Payment {
+  id String @id @default(cuid())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  provider String        @default("RAZORPAY")
+  status   PaymentStatus @default(CREATED)
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("INR") @db.Char(3)
+
+  // Razorpay references.
+  providerOrderId   String? @unique
+  providerPaymentId String? @unique
+
+  // Unique key prevents duplicate payment creation
+  // when checkout requests are retried.
+  idempotencyKey String @unique
+
+  failureCode        String?
+  failureDescription String? @db.Text
+
+  paidAt DateTime?
+
+  events PaymentEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+// -----------------------------------------------------
+// PAYMENT EVENTS
+// Supports idempotent webhook processing.
+// -----------------------------------------------------
+
+model PaymentEvent {
+  id String @id @default(cuid())
+
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  providerEventId String @unique
+  eventType       String
+
+  processedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([paymentId, createdAt])
+  @@map("payment_events")
+}
+
+// -----------------------------------------------------
+// ORDER STATUS HISTORY
+// -----------------------------------------------------
+
+model OrderStatusHistory {
+  id String @id @default(cuid())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+
+  note String? @db.Text
+
+  // Optional actor ID. Null means an automated system action.
+  actorUserId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+  @@index([actorUserId])
+  @@map("order_status_history")
 }

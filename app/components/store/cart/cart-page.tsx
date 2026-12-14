@@ -272,9 +272,16 @@ function CartEmpty() {
         <main
             className={`${fontVars} relative isolate bg-[#DBD3AD] font-(family-name:--font-brand-sans) text-[#041005]`}
         >
-            <DotTexture />
-
             <section className="relative flex min-h-162.5 items-center justify-center overflow-hidden bg-[#041005] px-6 py-24 text-center text-[#DBD3AD]">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                    style={{
+                        backgroundImage:
+                            "radial-gradient(#DBD3AD 0.5px, transparent 0.5px)",
+                        backgroundSize: "7px 7px",
+                    }}
+                />
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -right-24 top-1/2 h-105 w-105 -translate-y-1/2 rounded-full border border-[#DBD3AD]/10 sm:h-150 sm:w-150"
