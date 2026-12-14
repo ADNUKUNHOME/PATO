@@ -333,10 +333,12 @@ function CartSummary({
     itemCount,
     subtotal,
     currency,
+    canCheckout,
 }: {
     itemCount: number;
     subtotal: string;
     currency: string;
+    canCheckout: boolean;
 }) {
     return (
         <aside className="relative overflow-hidden bg-[#041005] p-6 text-[#DBD3AD] sm:p-8 lg:sticky lg:top-28">
@@ -398,15 +400,24 @@ function CartSummary({
                     {formatPrice(subtotal, currency)}
                 </p>
 
-                <button
-                    type="button"
-                    disabled
-                    className="mt-7 flex min-h-14 w-full cursor-not-allowed items-center justify-between gap-3 bg-[#DBD3AD] px-5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#041005] opacity-60"
-                    title="Checkout will be enabled when the checkout flow is implemented."
-                >
-                    <span>Checkout coming soon</span>
-                    <ArrowRight size={15} />
-                </button>
+                {canCheckout ? (
+                    <Link
+                        href="/checkout"
+                        className="mt-7 flex min-h-14 w-full items-center justify-between gap-3 bg-[#DBD3AD] px-5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#041005] transition-colors hover:bg-[#A5A47A]"
+                    >
+                        <span>Continue to checkout</span>
+                        <ArrowRight size={15} />
+                    </Link>
+                ) : (
+                    <button
+                        type="button"
+                        disabled
+                        className="mt-7 flex min-h-14 w-full cursor-not-allowed items-center justify-between gap-3 bg-[#DBD3AD] px-5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#041005] opacity-60"
+                    >
+                        <span>Review your selection</span>
+                        <ArrowRight size={15} />
+                    </button>
+                )}
 
                 <p className="mt-4 text-center text-[10px] leading-5 text-[#DBD3AD]/50">
                     Shipping and final taxes will be confirmed at checkout.
@@ -609,6 +620,14 @@ export default function CartPage() {
                             itemCount={itemCount}
                             subtotal={subtotal}
                             currency={currency}
+                            canCheckout={
+                                !isMutating &&
+                                items.every(
+                                    (item) =>
+                                        item.isAvailable &&
+                                        item.quantity <= item.availableStock,
+                                )
+                            }
                         />
 
                         <div className="mt-6 flex items-start gap-3 border-t border-[#041005]/25 pt-5">
