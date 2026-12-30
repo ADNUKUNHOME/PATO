@@ -1,0 +1,321 @@
+.pato-hero {
+    --cave-base: #041005;
+
+    position: relative;
+    isolation: isolate;
+    display: grid;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    overflow: hidden;
+    place-items: center;
+
+    background: var(--cave-base);
+    color: #dbd3ad;
+}
+
+/* Main architectural image */
+
+.pato-hero__background {
+    position: absolute;
+    z-index: -3;
+    inset: 0;
+
+    background: url("/images/pato/living-atelier.png") center center / cover no-repeat;
+
+    pointer-events: none;
+}
+
+/* Atmospheric lighting */
+
+.pato-hero__atmosphere {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        radial-gradient(ellipse at 50% 42%,
+            rgba(104, 115, 75, 0.12) 0%,
+            transparent 55%),
+        linear-gradient(90deg,
+            rgba(2, 8, 3, 0.20) 0%,
+            transparent 25%,
+            transparent 75%,
+            rgba(2, 8, 3, 0.20) 100%);
+}
+
+/* Foreground cinematic shadows */
+
+.pato-hero__foreground {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(180deg,
+            rgba(2, 8, 3, 0.18) 0%,
+            transparent 22%,
+            transparent 68%,
+            rgba(2, 8, 3, 0.65) 100%),
+        radial-gradient(ellipse at center,
+            transparent 42%,
+            rgba(2, 8, 3, 0.24) 100%);
+}
+
+/* Fine film-like texture */
+
+.pato-hero__texture {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+
+    pointer-events: none;
+    opacity: 0.08;
+
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+
+    background-size: 180px 180px;
+}
+
+/* Hero content */
+
+.pato-hero__content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 2rem;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .pato-hero__background {
+        background-position: center center;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .pato-hero__background {
+        background-position: center center;
+    }
+
+    .pato-hero__atmosphere {
+        background:
+            linear-gradient(90deg,
+                rgba(2, 8, 3, 0.16),
+                transparent 30%,
+                transparent 70%,
+                rgba(2, 8, 3, 0.16));
+    }
+
+    .pato-hero__foreground {
+        background:
+            linear-gradient(180deg,
+                rgba(2, 8, 3, 0.12),
+                transparent 35%,
+                rgba(2, 8, 3, 0.65) 100%);
+    }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .pato-hero__background {
+        transform: none;
+    }
+}
+
+
+
+/* =========================================
+   PATO — THE LIVING ATELIER
+========================================= */
+
+.pato-hero__brand-layer {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Central position on the recessed cave wall */
+
+.pato-hero__brand-position {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: max-content;
+    max-width: 94%;
+
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+}
+
+/* Soft illumination spreading onto the wall */
+
+.pato-hero__brand-light {
+    position: absolute;
+    z-index: 0;
+
+    top: 50%;
+    left: 50%;
+
+    width: 145%;
+    height: 190%;
+
+    transform: translate(-50%, -50%);
+
+    background:
+        radial-gradient(ellipse at center,
+            rgba(197, 181, 138, 0.16) 0%,
+            rgba(197, 181, 138, 0.08) 30%,
+            rgba(104, 115, 75, 0.045) 52%,
+            transparent 75%);
+
+    opacity: 0;
+}
+
+/* LED backlight surrounding the lettering */
+
+.pato-hero__brand-halo {
+    position: absolute;
+    z-index: 1;
+
+    top: 50%;
+    left: 50%;
+
+    width: 115%;
+    height: 145%;
+
+    transform: translate(-50%, -50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(ellipse at center,
+            rgba(230, 216, 174, 0.23) 0%,
+            rgba(197, 181, 138, 0.15) 24%,
+            rgba(197, 181, 138, 0.07) 43%,
+            transparent 72%);
+
+    filter: blur(24px);
+
+    opacity: 0;
+}
+
+/* Brand assembly */
+
+.pato-hero__brand {
+    position: relative;
+    z-index: 2;
+
+    opacity: 0;
+    visibility: hidden;
+}
+
+.pato-hero__wordmark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin: 0;
+    color: #e7dfbd;
+
+    text-align: center;
+    white-space: nowrap;
+    line-height: 0.85;
+}
+
+/* Thick dimensional PATO letters */
+
+.pato-hero__wordmark-main {
+    display: block;
+
+    font-family: inherit;
+    font-size: clamp(4.5rem, 11.5vw, 10rem);
+    font-weight: 900;
+
+    letter-spacing: -0.085em;
+    line-height: 0.85;
+
+    color: #e7dfbd;
+
+    text-shadow:
+        0 1px 0 #d3c9a4,
+        0 2px 0 #b9ae87,
+        0 3px 0 #9c916c,
+        0 4px 0 #77704f,
+        0 6px 0 #56523b,
+        0 9px 12px rgba(0, 0, 0, 0.55),
+        0 0 20px rgba(230, 216, 174, 0.15);
+}
+
+/* Centred secondary .COM */
+
+.pato-hero__wordmark-suffix {
+    display: block;
+
+    margin-top: 0.20em;
+
+    font-family: inherit;
+    font-size: clamp(1.1rem, 2.2vw, 2.2rem);
+    font-weight: 800;
+
+    letter-spacing: 0.20em;
+    line-height: 1;
+
+    color: #d9d0ad;
+
+    text-shadow:
+        0 1px 0 #b9ae87,
+        0 2px 0 #77704f,
+        0 4px 9px rgba(0, 0, 0, 0.5),
+        0 0 14px rgba(230, 216, 174, 0.15);
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .pato-hero__brand-position {
+        top: 57%;
+    }
+
+    .pato-hero__wordmark-main {
+        font-size: clamp(5rem, 15vw, 10rem);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .pato-hero__brand-position {
+        top: 50%;
+        max-width: 96%;
+    }
+
+    .pato-hero__wordmark-main {
+        font-size: clamp(4rem, 18vw, 6.5rem);
+    }
+
+    .pato-hero__wordmark-suffix {
+        font-size: clamp(1rem, 4.5vw, 1.6rem);
+    }
+}

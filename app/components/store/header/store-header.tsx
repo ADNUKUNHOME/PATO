@@ -46,7 +46,9 @@ const navigation = [
 
 export default function StoreHeader() {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+    const [isHeaderVisible, setIsHeaderVisible] = useState(false);
+    const [isHeroVisible, setIsHeroVisible] = useState(true);
+
     const lastScrollY = useRef(0);
     const { itemCount } = useCart();
 
@@ -84,6 +86,37 @@ export default function StoreHeader() {
         };
     }, []);
 
+    useEffect(() => {
+        const hero = document.querySelector(".pato-hero");
+
+        if (!hero) {
+            setIsHeroVisible(false);
+            setIsHeaderVisible(true);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                const visible = entry.isIntersecting;
+
+                setIsHeroVisible(visible);
+
+                if (visible) {
+                    setIsHeaderVisible(false);
+                } else {
+                    setIsHeaderVisible(true);
+                }
+            },
+            {
+                threshold: 0,
+            }
+        );
+
+        observer.observe(hero);
+
+        return () => observer.disconnect();
+    }, []);
+
     const { data: session, isPending } = authClient.useSession();
 
     const role = session?.user.role;
@@ -104,7 +137,11 @@ export default function StoreHeader() {
 
     return (
         <header
-            className={`sticky top-0 z-50 w-full bg-pato-forest text-pato-ivory transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${isHeaderVisible ? "translate-y-0" : "md:-translate-y-full"
+            className={`fixed top-0 left-0 z-50 w-full bg-pato-forest text-pato-ivory transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${isHeroVisible
+                ? "-translate-y-full"
+                : isHeaderVisible
+                    ? "translate-y-0"
+                    : "md:-translate-y-full"
                 }`}
         >
             {/* Editorial announcement strip */}
