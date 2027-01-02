@@ -5,7 +5,13 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-export default function HeroBrandReveal() {
+type HeroBrandRevealProps = {
+    isReady: boolean;
+};
+
+export default function HeroBrandReveal({
+    isReady,
+}: HeroBrandRevealProps) {
     const container = useRef<HTMLDivElement>(null);
     const position = useRef<HTMLDivElement>(null);
     const brand = useRef<HTMLDivElement>(null);
@@ -15,117 +21,169 @@ export default function HeroBrandReveal() {
     useGSAP(
         () => {
             if (
+                !isReady ||
                 !position.current ||
                 !brand.current ||
                 !halo.current ||
                 !light.current
-            ) return;
+            ) {
+                return;
+            }
 
             const mm = gsap.matchMedia();
 
-            mm.add(
-                "(prefers-reduced-motion: no-preference)",
-                () => {
-                    // Initial large central composition
-                    gsap.set(position.current, {
-                        top: "50%",
-                        scale: 2,
-                    });
+            const prepareAnimation = (
+                initialScale: number,
+                finalTop: string
+            ) => {
+                gsap.set(position.current, {
+                    top: "50%",
+                    scale: initialScale,
+                });
 
-                    gsap.set(brand.current, {
-                        autoAlpha: 0,
-                        y: 24,
-                    });
+                gsap.set(brand.current, {
+                    autoAlpha: 0,
+                    y: 24,
+                });
 
-                    gsap.set(halo.current, {
-                        autoAlpha: 0,
-                        scale: 0.75,
-                    });
+                gsap.set(halo.current, {
+                    autoAlpha: 0,
+                    scale: 0.75,
+                });
 
-                    gsap.set(light.current, {
-                        autoAlpha: 0,
-                    });
+                gsap.set(light.current, {
+                    autoAlpha: 0,
+                });
 
-                    const timeline = gsap.timeline();
+                const timeline = gsap.timeline();
 
-                    // 1. Large PATO brand reveal
-                    timeline.to(brand.current, {
+                // 1. Reveal the PATO wordmark
+                timeline.to(brand.current, {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 1.4,
+                    ease: "power3.out",
+                });
+
+                // 2. Let the brand breathe
+                timeline.to({}, {
+                    duration: 0.9,
+                });
+
+                // 3. Move the wordmark into its final position
+                timeline.to(position.current, {
+                    top: finalTop,
+                    scale: 0.80,
+                    duration: 2,
+                    ease: "power3.inOut",
+                });
+
+                // 4. Activate the brand illumination
+                timeline.to(
+                    light.current,
+                    {
                         autoAlpha: 1,
-                        y: 0,
                         duration: 1.4,
-                        ease: "power3.out",
-                    });
+                        ease: "sine.out",
+                    },
+                    "-=1.1"
+                );
 
-                    // 2. Let the large brand breathe
+                timeline.to(
+                    halo.current,
+                    {
+                        autoAlpha: 1,
+                        scale: 1,
+                        duration: 1.5,
+                        ease: "power2.out",
+                    },
+                    "<"
+                );
+
+                return timeline;
+            };
+
+            // DESKTOP: introduce the brand, then remove it.
+            mm.add(
+                "(prefers-reduced-motion: no-preference) and (min-width: 641px)",
+                () => {
+                    const timeline = prepareAnimation(2, "55.5%");
+
                     timeline.to({}, {
-                        duration: 0.9,
+                        duration: 1.2,
                     });
 
-                    // 3. Move and reduce the entire wordmark
+                    // Fade the brand quickly while it is still moving.
                     timeline.to(
-                        position.current,
+                        brand.current,
                         {
-                            top: "58%",
-                            scale: 0.80,
-                            duration: 2,
-                            ease: "power3.inOut",
+                            autoAlpha: 0,
+                            duration: 0.35,
+                            ease: "power2.in",
+                        },
+                        "-=1.7"
+                    );
+
+                    // Fade the illumination after the brand begins disappearing.
+                    timeline.to(
+                        [halo.current, light.current],
+                        {
+                            autoAlpha: 0,
+                            duration: 2.2,
+                            ease: "power2.inOut",
                         }
-                    );
-
-                    // 4. Activate architectural illumination
-                    timeline.to(
-                        light.current,
-                        {
-                            autoAlpha: 1,
-                            duration: 1.4,
-                            ease: "sine.out",
-                        },
-                        "-=1.1"
-                    );
-
-                    timeline.to(
-                        halo.current,
-                        {
-                            autoAlpha: 1,
-                            scale: 1,
-                            duration: 1.5,
-                            ease: "power2.out",
-                        },
-                        "<"
                     );
 
                     return () => timeline.kill();
                 }
             );
 
-            // Accessibility: show the final composition immediately
+            // MOBILE: introduce the brand and keep it visible.
+            mm.add(
+                "(prefers-reduced-motion: no-preference) and (max-width: 640px)",
+                () => {
+                    const timeline = prepareAnimation(1.35, "54%");
+
+                    return () => timeline.kill();
+                }
+            );
+
+            // Reduced motion: show the final mobile brand immediately.
             mm.add(
                 "(prefers-reduced-motion: reduce)",
                 () => {
+                    const isMobile = window.matchMedia(
+                        "(max-width: 640px)"
+                    ).matches;
+
                     gsap.set(position.current, {
-                        top: "58%",
+                        top: isMobile ? "54%" : "55.5%",
                         scale: 0.80,
                     });
 
                     gsap.set(brand.current, {
-                        autoAlpha: 1,
+                        autoAlpha: isMobile ? 1 : 0,
                         y: 0,
                     });
 
                     gsap.set(halo.current, {
-                        autoAlpha: 1,
+                        autoAlpha: isMobile ? 1 : 0,
                         scale: 1,
                     });
 
                     gsap.set(light.current, {
-                        autoAlpha: 1,
+                        autoAlpha: isMobile ? 1 : 0,
                     });
                 }
             );
 
             return () => mm.revert();
         },
-        { scope: container }
+        {
+            scope: container,
+            dependencies: [isReady],
+            revertOnUpdate: true,
+        }
     );
 
     return (
